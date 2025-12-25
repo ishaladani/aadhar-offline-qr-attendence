@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel KYC - Aadhaar Attendance</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="common-navbar.css">
+    <script src="common-navbar.js"></script>
+    <style>
+        :root {
+            --primary-blue: #003E7E;
+            --secondary-blue: #0047AB;
+            --accent-orange: #FF9933;
+            --accent-green: #138808;
+            --light-blue: #E8F4F8;
+            --dark-navy: #001F3F;
+            --white: #FFFFFF;
+            --light-gray: #F5F5F5;
+            --medium-gray: #E0E0E0;
+            --text-dark: #333333;
+            --text-light: #666666;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #17a2b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light-gray);
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        .dashboard {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+        }
+
+        .content-header {
+            background: var(--white);
+            padding: 25px 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .content-header h1 {
+            color: var(--primary-blue);
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .content-card {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            color: var(--primary-blue);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--medium-gray);
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary-blue);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary-blue);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .kyc-link-container {
+            background: var(--light-blue);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .kyc-link-container h3 {
+            color: var(--primary-blue);
+            margin-bottom: 10px;
+        }
+
+        .kyc-link-box {
+            background: var(--white);
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid var(--medium-gray);
+            word-break: break-all;
+            margin-bottom: 15px;
+        }
+
+        .copy-btn {
+            background: var(--accent-orange);
+            color: var(--white);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .whatsapp-btn {
+            background: #25D366;
+            color: var(--white);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .hotel-list {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .hotel-item {
+            padding: 15px;
+            border: 1px solid var(--medium-gray);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .hotel-item:hover {
+            border-color: var(--primary-blue);
+            background: var(--light-blue);
+        }
+
+        .hotel-item.selected {
+            border-color: var(--primary-blue);
+            background: var(--light-blue);
+        }
+
+        .hotel-item h4 {
+            color: var(--primary-blue);
+            margin-bottom: 5px;
+        }
+
+        .hotel-item p {
+            color: var(--text-light);
+            font-size: 12px;
+        }
+
+        /* Table Styles */
+        .table-wrapper {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--white);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .data-table thead {
+            background: var(--primary-blue);
+            color: var(--white);
+        }
+
+        .data-table th {
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table tbody tr {
+            border-bottom: 1px solid var(--medium-gray);
+            transition: background 0.2s;
+        }
+
+        .data-table tbody tr:hover {
+            background: var(--light-blue);
+        }
+
+        .data-table td {
+            padding: 15px 12px;
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+
+        .data-table td:last-child {
+            white-space: nowrap;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-icon {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-icon:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-details {
+            background: var(--info);
+            color: var(--white);
+        }
+
+        .btn-download {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .btn-copy {
+            background: var(--accent-orange);
+            color: var(--white);
+        }
+
+        /* Pagination Styles */
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 15px;
+        }
+
+        .pagination-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--medium-gray);
+            background: var(--white);
+            color: var(--text-dark);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            background: var(--primary-blue);
+            color: var(--white);
+            border-color: var(--primary-blue);
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination-info {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background-color: var(--white);
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            background: var(--primary-blue);
+            color: var(--white);
+            padding: 20px 30px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .modal-close {
+            color: var(--white);
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .modal-close:hover {
+            transform: scale(1.2);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .detail-item {
+            padding: 15px;
+            background: var(--light-blue);
+            border-radius: 8px;
+        }
+
+        .detail-item label {
+            display: block;
+            font-weight: 600;
+            color: var(--primary-blue);
+            margin-bottom: 5px;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .detail-item span {
+            color: var(--text-dark);
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard">
+        <header class="top-nav">
+            <div id="commonNavbar"></div>
+        </header>
+
+        <div class="main-content">
+            <div class="content-header">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h1><i class="fas fa-hotel"></i> Hotel KYC Management</h1>
+                        <p>Register hotel guests and generate KYC links</p>
+                    </div>
+                    <!-- <button type="button" class="btn btn-primary" onclick="window.location.href='hotel-registrations.html'" style="margin-left: 20px;">
+                        <i class="fas fa-book"></i> Booking Registrations
+                    </button> -->
+                </div>
+            </div>
+
+            <div id="alertMessage" class="alert"></div>
+
+            <!-- Hotel Selection/Management Section -->
+            <div class="content-card">
+                <h2 class="card-title">
+                    <i class="fas fa-building"></i>
+                    Select or Add Hotel
+                </h2>
+
+                <div class="form-group">
+                    <!-- <button type="button" class="btn btn-primary" onclick="showAddHotelForm()">
+                        <i class="fas fa-plus"></i> Add New Hotel
+                    </button> -->
+                </div>
+
+                <div id="addHotelForm" style="display: none;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Hotel Name *</label>
+                            <input type="text" id="hotelName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>City</label>
+                            <input type="text" id="hotelCity">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea id="hotelAddress" rows="2"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Mobile Number</label>
+                            <input type="tel" id="hotelMobile">
+                        </div>
+                        <div class="form-group">
+                            <label>Pincode</label>
+                            <input type="text" id="hotelPincode">
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="saveHotel()">
+                        <i class="fas fa-save"></i> Save Hotel
+                    </button>
+                </div>
+
+                <div id="hotelList" class="hotel-list"></div>
+            </div>
+
+            <!-- Registration Form Section -->
+            <div class="content-card" id="registrationFormCard" style="display: none;">
+                <h2 class="card-title">
+                    <i class="fas fa-clipboard-list"></i>
+                    Hotel Registration Form
+                </h2>
+
+                <!-- Hotel Details Section (Editable) -->
+                <!-- <div class="content-card" style="background: var(--light-blue); margin-bottom: 20px;">
+                    <h3 style="color: var(--primary-blue); margin-bottom: 15px;">
+                        <i class="fas fa-building"></i> Hotel Details
+                    </h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Hotel Name *</label>
+                            <input type="text" id="regHotelName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>City</label>
+                            <input type="text" id="regHotelCity">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea id="regHotelAddress" rows="2"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Mobile Number</label>
+                            <input type="tel" id="regHotelMobile">
+                        </div>
+                        <div class="form-group">
+                            <label>Pincode</label>
+                            <input type="text" id="regHotelPincode">
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="updateHotelDetails()">
+                        <i class="fas fa-save"></i> Update Hotel Details
+                    </button>
+                </div> -->
+
+                <form id="registrationForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Room Number *</label>
+                            <input type="text" id="roomNo" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Primary Guest Name *</label>
+                            <input type="text" id="guestName" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="number" id="guestAge" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Mobile Number *</label>
+                            <input type="tel" id="mobileNo" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea id="guestAddress" rows="2"></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Check-in Time *</label>
+                            <input type="datetime-local" id="checkinTime" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Check-out Time *</label>
+                            <input type="datetime-local" id="checkoutTime" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Number of Adults *</label>
+                            <input type="number" id="adultCount" min="1" value="1" required
+                                onchange="updateMemberFields()">
+                        </div>
+                        <div class="form-group">
+                            <label>Number of Kids</label>
+                            <input type="number" id="kidsCount" min="0" value="0" onchange="updateMemberFields()">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Coming From</label>
+                            <input type="text" id="comingFrom">
+                        </div>
+                        <div class="form-group">
+                            <label>Going To</label>
+                            <input type="text" id="goingTo">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check"></i> Submit Registration & Generate Link
+                    </button>
+                </form>
+
+                <div id="kycLinkContainer" class="kyc-link-container" style="display: none;">
+                    <h3>KYC Link Generated Successfully!</h3>
+                    
+                    <div class="form-group">
+                        <label>KYC Link</label>
+                        <div style="display: flex; gap: 10px;">
+                            <textarea id="kycLinkTextarea" readonly rows="2" style="flex: 1; resize: vertical;"></textarea>
+                            <button type="button" class="copy-btn" onclick="copyKycLink()" style="align-self: flex-start;">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>WhatsApp Message (Editable)</label>
+                        <textarea id="whatsappMessageTextarea" rows="8" style="resize: vertical;"></textarea>
+                    </div>
+
+                    <button type="button" class="whatsapp-btn" onclick="sendWhatsAppLink()">
+                        <i class="fab fa-whatsapp"></i> Send via WhatsApp
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Hotel Edit Modal -->
+    <div id="hotelEditModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-edit"></i> Edit Hotel Details</h2>
+                <span class="modal-close" onclick="closeHotelEditModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="hotelEditForm">
+                    <input type="hidden" id="editHotelId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Hotel Name *</label>
+                            <input type="text" id="editHotelName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>City</label>
+                            <input type="text" id="editHotelCity">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea id="editHotelAddress" rows="2"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Mobile Number</label>
+                            <input type="tel" id="editHotelMobile">
+                        </div>
+                        <div class="form-group">
+                            <label>Pincode</label>
+                            <input type="text" id="editHotelPincode">
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                        <button type="button" class="btn" onclick="closeHotelEditModal()"
+                            style="background: var(--medium-gray);">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'https://api-aadhar-offline-qr-attendence.bonrix.in';
+
+        function getAuthHeaders() {
+            const token = localStorage.getItem('token');
+            return {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            };
+        }
+
+        let selectedHotelId = null;
+        let selectedHotelName = '';
+        let generatedKycLink = '';
+        let customerMobile = '';
+        let guestName = '';
+        let roomNumber = '';
+
+        // Load navbar and user info
+        document.addEventListener('DOMContentLoaded', function () {
+            loadCommonNavbar('hotel-kyc.html');
+            loadUserInfo();
+            loadHotels();
+        });
+
+        function showAddHotelForm() {
+            const form = document.getElementById('addHotelForm');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        }
+
+        async function saveHotel() {
+            try {
+                const hotelData = {
+                    hotel_name: document.getElementById('hotelName').value.trim(),
+                    city: document.getElementById('hotelCity').value.trim(),
+                    address: document.getElementById('hotelAddress').value.trim(),
+                    mobile_number: document.getElementById('hotelMobile').value.trim(),
+                    pincode: document.getElementById('hotelPincode').value.trim()
+                };
+
+                if (!hotelData.hotel_name) {
+                    showAlert('Hotel name is required', 'error');
+                    return;
+                }
+
+                const response = await fetch(`${API_BASE_URL}/api/hotel-details`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(hotelData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('Hotel added successfully!', 'success');
+                    document.getElementById('addHotelForm').style.display = 'none';
+                    document.getElementById('hotelName').value = '';
+                    document.getElementById('hotelCity').value = '';
+                    document.getElementById('hotelAddress').value = '';
+                    document.getElementById('hotelMobile').value = '';
+                    document.getElementById('hotelPincode').value = '';
+                    loadHotels();
+                } else {
+                    showAlert(data.error || 'Failed to add hotel', 'error');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        }
+
+        async function loadHotels() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/hotel-details`, {
+                    headers: getAuthHeaders()
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const hotelList = document.getElementById('hotelList');
+                    if (data.data && data.data.length > 0) {
+                        hotelList.innerHTML = data.data.map(hotel => `
+                            <div class="hotel-item" onclick="selectHotel(${hotel.id}, '${hotel.hotel_name}')">
+                                <div style="flex: 1;">
+                                    <h4 style="color: var(--primary-blue);">${hotel.hotel_name}</h4>
+                                    <p>${hotel.city || ''} ${hotel.pincode || ''} | ${hotel.mobile_number || ''}</p>
+                                </div>
+                                <button class="btn-icon btn-details" onclick="event.stopPropagation(); editHotel(${hotel.id})" title="Edit Hotel" style="margin-left: 10px;">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        `).join('');
+                    } else {
+                        hotelList.innerHTML = '<p style="color: var(--text-light);">No hotels found. Please add a hotel first.</p>';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading hotels:', error);
+            }
+        }
+
+        async function selectHotel(hotelId, hotelName) {
+            selectedHotelId = hotelId;
+            selectedHotelName = hotelName;
+
+            // Update UI
+            document.querySelectorAll('.hotel-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            if (event && event.currentTarget) {
+                event.currentTarget.closest('.hotel-item').classList.add('selected');
+            }
+
+            // Load hotel details and pre-fill form
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/hotel-details/${hotelId}`, {
+                    headers: getAuthHeaders()
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const hotel = data.data;
+                    // Pre-fill hotel details in registration form
+                    document.getElementById('regHotelName').value = hotel.hotel_name || '';
+                    document.getElementById('regHotelCity').value = hotel.city || '';
+                    document.getElementById('regHotelAddress').value = hotel.address || '';
+                    document.getElementById('regHotelMobile').value = hotel.mobile_number || '';
+                    document.getElementById('regHotelPincode').value = hotel.pincode || '';
+                }
+            } catch (error) {
+                console.error('Error loading hotel details:', error);
+            }
+
+            // Show registration form
+            document.getElementById('registrationFormCard').style.display = 'block';
+
+            showAlert(`Selected hotel: ${hotelName}`, 'success');
+        }
+
+        async function editHotel(hotelId) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/hotel-details/${hotelId}`, {
+                    headers: getAuthHeaders()
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const hotel = data.data;
+                    // Fill edit form
+                    document.getElementById('editHotelId').value = hotel.id;
+                    document.getElementById('editHotelName').value = hotel.hotel_name || '';
+                    document.getElementById('editHotelCity').value = hotel.city || '';
+                    document.getElementById('editHotelAddress').value = hotel.address || '';
+                    document.getElementById('editHotelMobile').value = hotel.mobile_number || '';
+                    document.getElementById('editHotelPincode').value = hotel.pincode || '';
+
+                    // Show modal
+                    document.getElementById('hotelEditModal').style.display = 'block';
+                } else {
+                    showAlert(data.error || 'Failed to load hotel details', 'error');
+                }
+            } catch (error) {
+                showAlert('Error loading hotel details: ' + error.message, 'error');
+            }
+        }
+
+        function closeHotelEditModal() {
+            document.getElementById('hotelEditModal').style.display = 'none';
+        }
+
+        async function updateHotelDetails() {
+            const hotelId = selectedHotelId;
+            if (!hotelId) {
+                showAlert('Please select a hotel first', 'error');
+                return;
+            }
+
+            try {
+                const hotelData = {
+                    hotel_name: document.getElementById('regHotelName').value.trim(),
+                    city: document.getElementById('regHotelCity').value.trim(),
+                    address: document.getElementById('regHotelAddress').value.trim(),
+                    mobile_number: document.getElementById('regHotelMobile').value.trim(),
+                    pincode: document.getElementById('regHotelPincode').value.trim()
+                };
+
+                if (!hotelData.hotel_name) {
+                    showAlert('Hotel name is required', 'error');
+                    return;
+                }
+
+                const response = await fetch(`${API_BASE_URL}/api/hotel-details/${hotelId}`, {
+                    method: 'PUT',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(hotelData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('Hotel details updated successfully!', 'success');
+                    loadHotels(); // Reload hotel list
+                } else {
+                    showAlert(data.error || 'Failed to update hotel', 'error');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        }
+
+        // Handle hotel edit form submission
+        document.getElementById('hotelEditForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const hotelId = document.getElementById('editHotelId').value;
+            if (!hotelId) {
+                showAlert('Hotel ID is missing', 'error');
+                return;
+            }
+
+            try {
+                const hotelData = {
+                    hotel_name: document.getElementById('editHotelName').value.trim(),
+                    city: document.getElementById('editHotelCity').value.trim(),
+                    address: document.getElementById('editHotelAddress').value.trim(),
+                    mobile_number: document.getElementById('editHotelMobile').value.trim(),
+                    pincode: document.getElementById('editHotelPincode').value.trim()
+                };
+
+                if (!hotelData.hotel_name) {
+                    showAlert('Hotel name is required', 'error');
+                    return;
+                }
+
+                const response = await fetch(`${API_BASE_URL}/api/hotel-details/${hotelId}`, {
+                    method: 'PUT',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(hotelData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('Hotel details updated successfully!', 'success');
+                    closeHotelEditModal();
+                    loadHotels(); // Reload hotel list
+
+                    // If this hotel is currently selected, update the registration form
+                    if (selectedHotelId == hotelId) {
+                        document.getElementById('regHotelName').value = hotelData.hotel_name;
+                        document.getElementById('regHotelCity').value = hotelData.city;
+                        document.getElementById('regHotelAddress').value = hotelData.address;
+                        document.getElementById('regHotelMobile').value = hotelData.mobile_number;
+                        document.getElementById('regHotelPincode').value = hotelData.pincode;
+                    }
+                } else {
+                    showAlert(data.error || 'Failed to update hotel', 'error');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        });
+
+        function updateMemberFields() {
+            // This function can be used to dynamically show member fields if needed
+            // For now, we'll just track the counts
+        }
+
+        document.getElementById('registrationForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            if (!selectedHotelId) {
+                showAlert('Please select a hotel first', 'error');
+                return;
+            }
+
+            try {
+                const formData = {
+                    hotel_id: selectedHotelId,
+                    room_no: document.getElementById('roomNo').value.trim(),
+                    name: document.getElementById('guestName').value.trim(),
+                    age: parseInt(document.getElementById('guestAge').value) || null,
+                    address: document.getElementById('guestAddress').value.trim(),
+                    checkin_time: document.getElementById('checkinTime').value,
+                    checkout_time: document.getElementById('checkoutTime').value,
+                    adult_count: parseInt(document.getElementById('adultCount').value) || 1,
+                    kids_count: parseInt(document.getElementById('kidsCount').value) || 0,
+                    mobile_no: document.getElementById('mobileNo').value.trim(),
+                    coming_from: document.getElementById('comingFrom').value.trim(),
+                    going_to: document.getElementById('goingTo').value.trim()
+                };
+
+                const response = await fetch(`${API_BASE_URL}/api/hotel-registrations`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    generatedKycLink = data.kyc_link;
+                    customerMobile = formData.mobile_no;
+                    guestName = formData.name;
+                    roomNumber = formData.room_no;
+
+                    // Populate KYC link textarea
+                    document.getElementById('kycLinkTextarea').value = generatedKycLink;
+                    
+                    // Create and populate WhatsApp message
+                    const defaultMessage = `Hello ${guestName || 'Guest'}!
+
+You have a booking in ${selectedHotelName || 'the hotel'}, Room Number: ${roomNumber || 'N/A'}
+Please complete your KYC verification using the link below:
+${generatedKycLink}
+
+Thank you!`;
+                    
+                    document.getElementById('whatsappMessageTextarea').value = defaultMessage;
+                    document.getElementById('kycLinkContainer').style.display = 'block';
+
+                    showAlert('Registration successful! KYC link generated.', 'success');
+
+                    // Scroll to link
+                    document.getElementById('kycLinkContainer').scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    showAlert(data.error || 'Failed to create registration', 'error');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        });
+
+        function copyKycLink() {
+            const linkTextarea = document.getElementById('kycLinkTextarea');
+            const linkText = linkTextarea.value;
+            
+            if (!linkText) {
+                showAlert('No link to copy', 'error');
+                return;
+            }
+            
+            navigator.clipboard.writeText(linkText).then(() => {
+                showAlert('Link copied to clipboard!', 'success');
+            }).catch(() => {
+                showAlert('Failed to copy link', 'error');
+            });
+        }
+
+        function sendWhatsAppLink() {
+            if (!customerMobile) {
+                showAlert('Mobile number not available', 'error');
+                return;
+            }
+
+            // Get the message from the editable textarea
+            const messageTextarea = document.getElementById('whatsappMessageTextarea');
+            const message = messageTextarea.value.trim();
+
+            if (!message) {
+                showAlert('Please enter a message', 'error');
+                return;
+            }
+
+            // Remove any non-digit characters
+            const mobile = customerMobile.replace(/\D/g, '');
+
+            // Generate WhatsApp link (using wa.me format) with the edited message
+            const whatsappLink = `https://wa.me/${mobile}?text=${encodeURIComponent(message)}`;
+
+            // Open in new tab
+            window.open(whatsappLink, '_blank');
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.getElementById('alertMessage');
+            alertDiv.textContent = message;
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.style.display = 'block';
+
+            setTimeout(() => {
+                alertDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function (event) {
+            const hotelModal = document.getElementById('hotelEditModal');
+
+            if (event.target === hotelModal) {
+                closeHotelEditModal();
+            }
+        }
+    </script>
+</body>
+
+</html>

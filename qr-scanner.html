@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium QR Scanner</title>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            background: radial-gradient(circle at top left, #1e1b4b, #0f172a);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        .scanner-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+
+        #video-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #000;
+            margin-bottom: 24px;
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .scanner-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .scan-frame {
+            width: 70%;
+            height: 70%;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            position: relative;
+            box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.5);
+        }
+
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--primary);
+            box-shadow: 0 0 15px var(--primary);
+            animation: scan 2s infinite ease-in-out;
+        }
+
+        @keyframes scan {
+
+            0%,
+            100% {
+                top: 10%;
+                opacity: 0.2;
+            }
+
+            50% {
+                top: 90%;
+                opacity: 1;
+            }
+        }
+
+        /* Result Display */
+        #result-container {
+            display: none;
+            text-align: left;
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .result-type {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        .type-url {
+            background: rgba(99, 102, 241, 0.2);
+            color: #818cf8;
+        }
+
+        .type-email {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
+
+        .type-text {
+            background: rgba(148, 163, 184, 0.2);
+            color: #cbd5e1;
+        }
+
+        .result-data {
+            font-size: 1rem;
+            word-break: break-all;
+            color: var(--text);
+            line-height: 1.4;
+        }
+
+        .result-data a {
+            color: var(--primary);
+            text-decoration: none;
+            border-bottom: 1px dashed var(--primary);
+        }
+
+        .result-data a:hover {
+            color: var(--primary-dark);
+            border-bottom-style: solid;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            background: var(--primary);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        #error-message {
+            display: none;
+            color: var(--error);
+            font-size: 0.9rem;
+            margin-top: 16px;
+            padding: 12px;
+            background: rgba(239, 68, 68, 0.1);
+            border-radius: 8px;
+        }
+
+        /* Decorative background elements */
+        .blob {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: var(--primary);
+            filter: blur(80px);
+            opacity: 0.15;
+            z-index: -1;
+            border-radius: 50%;
+        }
+
+        .blob-1 {
+            top: -100px;
+            right: -100px;
+        }
+
+        .blob-2 {
+            bottom: -100px;
+            left: -100px;
+            background: #c084fc;
+        }
+
+        #loading-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="container">
+        <div class="scanner-card">
+            <h1>QR Scanner</h1>
+            <p class="subtitle">Position the QR code inside the frame</p>
+
+            <div id="video-container">
+                <video id="video" playsinline></video>
+                <div id="loading-indicator">
+                    <div class="spinner"></div>
+                    <p style="font-size: 0.8rem; color: var(--text-muted)">Accessing Camera...</p>
+                </div>
+                <div class="scanner-overlay" id="overlay">
+                    <div class="scan-frame">
+                        <div class="scan-line"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="result-container">
+                <div class="result-header">
+                    <span class="result-label">Decoded Data</span>
+                    <span id="type-badge" class="result-type">TEXT</span>
+                </div>
+                <div id="result-data" class="result-data"></div>
+            </div>
+
+            <button id="scan-again-btn" style="display: none;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 4v6h-6"></path>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+                Scan Again
+            </button>
+
+            <div id="error-message"></div>
+        </div>
+    </div>
+
+    <canvas id="canvas" style="display:none;"></canvas>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvasElement = document.getElementById('canvas');
+        const canvasContent = canvasElement.getContext('2d', { willReadFrequently: true });
+        const resultContainer = document.getElementById('result-container');
+        const resultData = document.getElementById('result-data');
+        const typeBadge = document.getElementById('type-badge');
+        const scanAgainBtn = document.getElementById('scan-again-btn');
+        const errorMessage = document.getElementById('error-message');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const overlay = document.getElementById('overlay');
+
+        let stream = null;
+        let animationId = null;
+
+        /**
+         * Detection logic for QR data types
+         */
+        function detectType(data) {
+            // URL Pattern
+            const urlPattern = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/i;
+            // Email Pattern
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (urlPattern.test(data)) return 'URL';
+            if (emailPattern.test(data)) return 'EMAIL';
+            return 'TEXT';
+        }
+
+        /**
+         * Start the camera and scanning process
+         */
+        async function startScanner() {
+            // Reset UI
+            errorMessage.style.display = 'none';
+            resultContainer.style.display = 'none';
+            scanAgainBtn.style.display = 'none';
+            loadingIndicator.style.display = 'flex';
+            overlay.style.display = 'none';
+
+            try {
+                // Determine facing mode based on device
+                const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+                const constraints = {
+                    video: {
+                        facingMode: isMobile ? "environment" : "user",
+                        width: { ideal: 1080 },
+                        height: { ideal: 1080 }
+                    }
+                };
+
+                stream = await navigator.mediaDevices.getUserMedia(constraints);
+                video.srcObject = stream;
+                video.setAttribute("playsinline", true); // required to tell iOS safari we don't want fullscreen
+                await video.play();
+
+                loadingIndicator.style.display = 'none';
+                overlay.style.display = 'flex';
+
+                requestAnimationFrame(tick);
+            } catch (err) {
+                console.error("Camera access error:", err);
+                loadingIndicator.style.display = 'none';
+                errorMessage.style.display = 'block';
+
+                if (err.name === 'NotAllowedError') {
+                    errorMessage.textContent = "Camera permission denied. Please enable it in your browser settings.";
+                } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+                    errorMessage.textContent = "No camera found on this device.";
+                } else {
+                    errorMessage.textContent = "Could not access camera: " + err.message;
+                }
+            }
+        }
+
+        /**
+         * Stop the camera and cleanup
+         */
+        function stopScanner() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+            overlay.style.display = 'none';
+        }
+
+        /**
+         * Main scanning loop
+         */
+        function tick() {
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                canvasElement.height = video.videoHeight;
+                canvasElement.width = video.videoWidth;
+
+                canvasContent.drawImage(video, 0, 0, canvasElement.width, canvasElement.height);
+
+                const imageData = canvasContent.getImageData(0, 0, canvasElement.width, canvasElement.height);
+                const code = jsQR(imageData.data, imageData.width, imageData.height, {
+                    inversionAttempts: "dontInvert",
+                });
+
+                if (code) {
+                    handleSuccess(code.data);
+                    return; // Stop the loop
+                }
+            }
+            animationId = requestAnimationFrame(tick);
+        }
+
+        /**
+         * Handle successful QR detection
+         */
+        function handleSuccess(data) {
+            stopScanner();
+
+            const type = detectType(data);
+
+            // Update Badge
+            typeBadge.textContent = type;
+            typeBadge.className = 'result-type type-' + type.toLowerCase();
+
+            // Format Content
+            if (type === 'URL') {
+                let displayUrl = data;
+                if (!displayUrl.startsWith('http')) displayUrl = 'https://' + displayUrl;
+                resultData.innerHTML = `<a href="${displayUrl}" target="_blank" rel="noopener noreferrer">${data}</a>`;
+            } else if (type === 'EMAIL') {
+                resultData.innerHTML = `<a href="mailto:${data}">${data}</a>`;
+            } else {
+                resultData.textContent = data;
+            }
+
+            // Show UI
+            resultContainer.style.display = 'block';
+            scanAgainBtn.style.display = 'flex';
+        }
+
+        // Event Listeners
+        scanAgainBtn.addEventListener('click', startScanner);
+
+        // Initial Start
+        window.addEventListener('load', startScanner);
+    </script>
+</body>
+
+</html>

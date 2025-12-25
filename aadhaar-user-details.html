@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aadhaar User Details - Aadhaar Attendance</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="common-navbar.css">
+    <script src="common-navbar.js"></script>
+    <style>
+        /* Aadhaar Color Scheme */
+        :root {
+            --primary-blue: #003E7E;
+            --secondary-blue: #0047AB;
+            --accent-orange: #FF9933;
+            --accent-green: #138808;
+            --light-blue: #E8F4F8;
+            --dark-navy: #001F3F;
+            --white: #FFFFFF;
+            --light-gray: #F5F5F5;
+            --medium-gray: #E0E0E0;
+            --text-dark: #333333;
+            --text-light: #666666;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #17a2b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light-gray);
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        .dashboard {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background: var(--light-gray);
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 0;
+            padding: 30px;
+        }
+
+        .content-header {
+            background: var(--white);
+            padding: 25px 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .content-header h1 {
+            color: var(--primary-blue);
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .content-header p {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .content-card {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .pagination-info {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .pagination-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            color: var(--white);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 71, 171, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--medium-gray);
+            color: var(--text-dark);
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .page-size-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-size-selector select {
+            padding: 8px 12px;
+            border: 2px solid var(--medium-gray);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-light);
+        }
+
+        .loading i {
+            font-size: 48px;
+            color: var(--primary-blue);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            color: var(--white);
+        }
+
+        thead th {
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 15px;
+            border-bottom: 1px solid var(--medium-gray);
+            font-size: 14px;
+        }
+
+        tbody td.center-cell {
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        tbody td.center-cell .view-btn {
+            margin: 0 auto;
+        }
+
+        tbody tr:hover {
+            background: var(--light-gray);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .text-cell {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .view-btn {
+            background: var(--info);
+            color: var(--white);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            min-width: 40px;
+        }
+
+        .view-btn:hover {
+            background: #138496;
+            transform: translateY(-1px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            color: var(--medium-gray);
+            margin-bottom: 20px;
+        }
+
+        .error-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--danger);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background-color: var(--white);
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 800px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            color: var(--white);
+            padding: 20px 30px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 28px;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-body {
+            padding: 30px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .modal-body label {
+            display: block;
+            font-weight: 600;
+            color: var(--primary-blue);
+            margin-top: 20px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .modal-body label:first-child {
+            margin-top: 0;
+        }
+
+        .modal-body .value {
+            background: var(--light-gray);
+            padding: 12px 15px;
+            border-radius: 8px;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            border: 1px solid var(--medium-gray);
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        /* For image modals (person image / QR image), remove inner scroll and center content */
+        .modal-body .value.value-image {
+            max-height: none;
+            overflow-y: visible;
+            font-family: inherit;
+            word-break: normal;
+            text-align: center;
+        }
+
+        .modal-body .value.empty {
+            color: var(--text-light);
+            font-style: italic;
+        }
+
+        .modal-body .value img {
+            max-width: 85%;
+            min-width: 200px;
+            width: auto;
+            height: auto;
+            max-height: 50vh;
+            /* keep full QR visible without scroll */
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            display: block;
+            margin: 10px auto;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 15px;
+            }
+
+            .content-card {
+                padding: 20px;
+            }
+
+            .pagination-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .pagination-buttons {
+                justify-content: center;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+            }
+
+            .modal-body {
+                padding: 20px;
+            }
+
+            .modal-body .value img {
+                min-width: 250px;
+                max-width: 95%;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            thead th,
+            tbody td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard">
+        <!-- Navbar -->
+        <nav class="top-nav">
+            <div id="commonNavbar"></div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-header">
+                <h1><i class="fas fa-user-circle"></i> Aadhaar User Details</h1>
+                <p>View all decoded Aadhaar user information</p>
+            </div>
+
+            <div class="content-card">
+                <!-- Pagination Controls -->
+                <div class="pagination-controls">
+                    <div class="pagination-info">
+                        Showing <span id="showingStart">0</span> - <span id="showingEnd">0</span> of <span
+                            id="totalRecords">0</span> records
+                    </div>
+                    <div class="pagination-buttons">
+                        <button class="btn btn-secondary" id="prevBtn" onclick="changePage(-1)">
+                            <i class="fas fa-chevron-left"></i> Previous
+                        </button>
+                        <span style="padding: 10px 15px; display: inline-flex; align-items: center;">
+                            Page <span id="currentPage">1</span> of <span id="totalPages">1</span>
+                        </span>
+                        <button class="btn btn-secondary" id="nextBtn" onclick="changePage(1)">
+                            Next <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    <div class="page-size-selector">
+                        <label for="perPageSelect">Per Page:</label>
+                        <select id="perPageSelect" onchange="changePerPage()">
+                            <option value="10">10</option>
+                            <option value="25" selected>25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div id="loadingState" class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>Loading data...</p>
+                </div>
+
+                <!-- Error State -->
+                <div id="errorState" class="error-state" style="display: none;">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <p id="errorMessage"></p>
+                </div>
+
+                <!-- Table Container -->
+                <div id="tableContainer" style="display: none;">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Aadhaar Number</th>
+                                    <th>Name</th>
+                                    <th>Gender</th>
+                                    <th>Date of Birth</th>
+                                    <th>Father Name</th>
+                                    <th>Address</th>
+                                    <th>Person Image</th>
+                                    <th>QR Image</th>
+                                    <th>Input String</th>
+                                    <th>Created At</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                <!-- Data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <i class="fas fa-inbox"></i>
+                    <h3>No Data Found</h3>
+                    <p>No aadhaar user details available</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for viewing long text -->
+    <div id="viewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">View Details</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <label>Field:</label>
+                <div class="value" id="modalField" style="font-weight: 600; color: var(--primary-blue);"></div>
+
+                <label>Value:</label>
+                <div class="value" id="modalValue"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_BASE_URL = 'https://api-aadhar-offline-qr-attendence.bonrix.in';
+        let currentPage = 1;
+        let perPage = 25;
+        let totalRecords = 0;
+        let totalPages = 1;
+
+        // Long text fields that need eye button
+        const LONG_TEXT_FIELDS = ['address', 'png_base64', 'j2kBase64', 'Qr_image', 'png_image_url'];
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function () {
+            loadCommonNavbar('aadhaar-user-details.html');
+            loadUserInfo();
+            checkAuth();
+            loadData();
+        });
+
+        // Check authentication
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Get auth headers
+        function getAuthHeaders() {
+            const token = localStorage.getItem('token');
+            return {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            };
+        }
+
+        // Load data from API
+        async function loadData() {
+            const loadingEl = document.getElementById('loadingState');
+            const errorEl = document.getElementById('errorState');
+            const tableEl = document.getElementById('tableContainer');
+            const emptyEl = document.getElementById('emptyState');
+
+            loadingEl.style.display = 'block';
+            errorEl.style.display = 'none';
+            tableEl.style.display = 'none';
+            emptyEl.style.display = 'none';
+
+            try {
+                const response = await fetch(
+                    `${API_BASE_URL}/api/aadhaar-user-details?page=${currentPage}&per_page=${perPage}`,
+                    {
+                        headers: getAuthHeaders()
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(data.error || 'Failed to load data');
+                }
+
+                totalRecords = data.total || 0;
+                totalPages = data.total_pages || 1;
+                currentPage = data.page || 1;
+
+                if (totalRecords === 0) {
+                    loadingEl.style.display = 'none';
+                    emptyEl.style.display = 'block';
+                } else {
+                    displayData(data.data);
+                    updatePaginationInfo();
+                    loadingEl.style.display = 'none';
+                    tableEl.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error loading data:', error);
+                loadingEl.style.display = 'none';
+                errorEl.style.display = 'block';
+                document.getElementById('errorMessage').textContent = error.message || 'An error occurred while loading data';
+            }
+        }
+
+        // Display data in table
+        function displayData(records) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            records.forEach(record => {
+                const row = document.createElement('tr');
+
+                // Helper function to create cell with eye button for long text
+                const createCell = (value, fieldName, isLongText = false) => {
+                    const cell = document.createElement('td');
+
+                    // Special handling for image URL - show only button
+                    if (fieldName === 'png_image_url' && value) {
+                        cell.className = 'center-cell';
+                        // Convert image URL to correct format
+                        let imageUrl = value;
+                        
+                        // If it's already a full URL, check if it needs to be updated
+                        if (value.startsWith('http://') || value.startsWith('https://')) {
+                            // Replace old base URL with new one if present
+                            imageUrl = value.replace(/^https?:\/\/[^\/]+/, API_BASE_URL);
+                        } else if (value.startsWith('images/') || value.startsWith('/images/')) {
+                            // Relative path starting with images/
+                            const cleanPath = value.startsWith('/') ? value.substring(1) : value;
+                            imageUrl = `${API_BASE_URL}/${cleanPath}`;
+                        } else if (!value.startsWith('http')) {
+                            // Other relative paths
+                            const cleanPath = value.startsWith('/') ? value.substring(1) : value;
+                            imageUrl = `${API_BASE_URL}/images/${cleanPath}`;
+                        }
+                        
+                        const eyeBtn = document.createElement('button');
+                        eyeBtn.className = 'view-btn';
+                        eyeBtn.innerHTML = '<i class="fas fa-eye"></i>';
+                        eyeBtn.title = 'View image';
+                        eyeBtn.onclick = () => showModal(fieldName, imageUrl);
+                        cell.appendChild(eyeBtn);
+                        return cell;
+                    }
+
+                    // Special handling for QR image - show only button
+                    if (fieldName === 'qr_image' && value) {
+                        cell.className = 'center-cell';
+                        // Convert relative path to full URL
+                        let imageUrl = value;
+                        if (value.startsWith('static/') || value.startsWith('/static/')) {
+                            // Remove leading slash if present
+                            const cleanPath = value.startsWith('/') ? value.substring(1) : value;
+                            imageUrl = `${API_BASE_URL}/${cleanPath}`;
+                        } else if (!value.startsWith('http')) {
+                            // If it's a relative path without 'static/', add it
+                            imageUrl = `${API_BASE_URL}/static/${value}`;
+                        }
+                        const eyeBtn = document.createElement('button');
+                        eyeBtn.className = 'view-btn';
+                        eyeBtn.innerHTML = '<i class="fas fa-eye"></i>';
+                        eyeBtn.title = 'View QR image';
+                        eyeBtn.onclick = () => showModal(fieldName, imageUrl);
+                        cell.appendChild(eyeBtn);
+                        return cell;
+                    }
+
+                    if (isLongText && value && value.length > 30) {
+                        const container = document.createElement('div');
+                        container.style.display = 'flex';
+                        container.style.alignItems = 'center';
+                        container.style.gap = '8px';
+
+                        const textSpan = document.createElement('span');
+                        textSpan.className = 'text-cell';
+                        textSpan.textContent = value.substring(0, 30) + '...';
+
+                        const eyeBtn = document.createElement('button');
+                        eyeBtn.className = 'view-btn';
+                        eyeBtn.innerHTML = '<i class="fas fa-eye"></i>';
+                        eyeBtn.title = 'View full content';
+                        eyeBtn.onclick = () => showModal(fieldName, value);
+
+                        container.appendChild(textSpan);
+                        container.appendChild(eyeBtn);
+                        cell.appendChild(container);
+                    } else {
+                        cell.className = 'text-cell';
+                        cell.textContent = value || '-';
+                    }
+
+                    return cell;
+                };
+
+                row.appendChild(createCell(record.id, 'id'));
+                row.appendChild(createCell(record.aadhaar_number, 'aadhaar_number'));
+                row.appendChild(createCell(record.name, 'name'));
+                row.appendChild(createCell(record.gender, 'gender'));
+                row.appendChild(createCell(record.date_of_birth, 'date_of_birth'));
+                row.appendChild(createCell(record.father_name, 'father_name'));
+                row.appendChild(createCell(record.address, 'address', LONG_TEXT_FIELDS.includes('address')));
+                row.appendChild(createCell(record.png_image_url, 'png_image_url', LONG_TEXT_FIELDS.includes('png_image_url')));
+                row.appendChild(createCell(record.qr_image || record.Qr_image, 'qr_image', false));
+
+                // Special handling for Input String column - show differently based on type
+                const typeCell = document.createElement('td');
+
+                if (record.type === 'upload_qr' && record.input_string) {
+                    // For upload_qr type: show type text with eye button to view image (like xml/ascii but displays image)
+                    typeCell.className = 'text-cell';
+                    const container = document.createElement('div');
+                    container.style.display = 'flex';
+                    container.style.alignItems = 'center';
+                    container.style.justifyContent = 'space-between';
+                    container.style.width = '100%';
+                    container.style.gap = '8px';
+
+                    const textSpan = document.createElement('span');
+                    textSpan.textContent = record.type;
+
+                    let imageUrl = record.input_string;
+                    // Convert relative path to full URL
+                    if (imageUrl.startsWith('static/') || imageUrl.startsWith('/static/')) {
+                        const cleanPath = imageUrl.startsWith('/') ? imageUrl.substring(1) : imageUrl;
+                        imageUrl = `${API_BASE_URL}/${cleanPath}`;
+                    } else if (!imageUrl.startsWith('http')) {
+                        imageUrl = `${API_BASE_URL}/static/${imageUrl}`;
+                    }
+
+                    const eyeBtn = document.createElement('button');
+                    eyeBtn.className = 'view-btn';
+                    eyeBtn.innerHTML = '<i class="fas fa-eye"></i>';
+                    eyeBtn.title = 'View input image';
+                    // Store qr_string for display in modal
+                    const qrString = record.qr_string || '';
+                    eyeBtn.onclick = () => showModal('input_string_image', imageUrl, qrString);
+
+                    container.appendChild(textSpan);
+                    container.appendChild(eyeBtn);
+                    typeCell.appendChild(container);
+                } else if (record.type && (record.type === 'xml' || record.type === 'ascii')) {
+                    // For xml/ascii type: show type text with eye button to view text content
+                    typeCell.className = 'text-cell';
+                    const container = document.createElement('div');
+                    container.style.display = 'flex';
+                    container.style.alignItems = 'center';
+                    container.style.justifyContent = 'space-between';
+                    container.style.width = '100%';
+
+                    const textSpan = document.createElement('span');
+                    textSpan.textContent = record.type;
+
+                    const eyeBtn = document.createElement('button');
+                    eyeBtn.className = 'view-btn';
+                    eyeBtn.innerHTML = '<i class="fas fa-eye"></i>';
+                    eyeBtn.title = 'View input string';
+                    eyeBtn.onclick = () => showModal('input_string', record.input_string || '');
+
+                    container.appendChild(textSpan);
+                    container.appendChild(eyeBtn);
+                    typeCell.appendChild(container);
+                } else if (record.type) {
+                    // Fallback for other types or when type exists but input_string handling not defined
+                    typeCell.className = 'text-cell';
+                    const container = document.createElement('div');
+                    container.style.display = 'flex';
+                    container.style.alignItems = 'center';
+                    container.style.justifyContent = 'space-between';
+                    container.style.width = '100%';
+
+                    const textSpan = document.createElement('span');
+                    textSpan.textContent = record.type;
+
+                    const eyeBtn = document.createElement('button');
+                    eyeBtn.className = 'view-btn';
+                    eyeBtn.innerHTML = '<i class="fas fa-eye"></i>';
+                    eyeBtn.title = 'View input string';
+                    eyeBtn.onclick = () => showModal('input_string', record.input_string || '');
+
+                    container.appendChild(textSpan);
+                    container.appendChild(eyeBtn);
+                    typeCell.appendChild(container);
+                } else {
+                    typeCell.className = 'text-cell';
+                    typeCell.textContent = '-';
+                }
+                row.appendChild(typeCell);
+
+                row.appendChild(createCell(record.created_at, 'created_at'));
+
+                tbody.appendChild(row);
+            });
+        }
+
+        // Update pagination info
+        function updatePaginationInfo() {
+            document.getElementById('currentPage').textContent = currentPage;
+            document.getElementById('totalPages').textContent = totalPages;
+
+            const start = totalRecords === 0 ? 0 : (currentPage - 1) * perPage + 1;
+            const end = Math.min(currentPage * perPage, totalRecords);
+
+            document.getElementById('showingStart').textContent = start;
+            document.getElementById('showingEnd').textContent = end;
+            document.getElementById('totalRecords').textContent = totalRecords;
+
+            // Update button states
+            document.getElementById('prevBtn').disabled = currentPage === 1;
+            document.getElementById('nextBtn').disabled = currentPage === totalPages;
+        }
+
+        // Change page
+        function changePage(delta) {
+            const newPage = currentPage + delta;
+            if (newPage >= 1 && newPage <= totalPages) {
+                currentPage = newPage;
+                loadData();
+            }
+        }
+
+        // Change per page
+        function changePerPage() {
+            perPage = parseInt(document.getElementById('perPageSelect').value);
+            currentPage = 1;
+            loadData();
+        }
+
+        // Show modal with full content
+        function showModal(fieldName, value, qrString = null) {
+            const modal = document.getElementById('viewModal');
+            const fieldEl = document.getElementById('modalField');
+            const modalBody = document.querySelector('.modal-body');
+            const fieldLabel = modalBody.querySelector('label:first-of-type');
+            const valueEl = document.getElementById('modalValue');
+
+            // Check if it's an image URL (including input_string_image for upload_qr type)
+            // For input_string_image, always treat as image since it's specifically for upload_qr image display
+            const isImageUrl = (fieldName === 'input_string_image' && value) ||
+                ((fieldName === 'png_image_url' || fieldName === 'qr_image') && value &&
+                    (value.startsWith('http') || value.startsWith('data:image') || value.includes('.png') || value.includes('.jpg') || value.includes('.jpeg')));
+
+            if (isImageUrl) {
+                // Hide field label and field value
+                fieldLabel.style.display = 'none';
+                fieldEl.style.display = 'none';
+
+                // Update title based on image type
+                let title = 'View Image';
+                if (fieldName === 'qr_image') {
+                    title = 'View QR Image';
+                } else if (fieldName === 'png_image_url') {
+                    title = 'View Person Image';
+                } else if (fieldName === 'input_string_image') {
+                    title = 'View Input Image';
+                }
+                document.getElementById('modalTitle').textContent = title;
+
+                // Show image in value section (no inner scroll)
+                valueEl.innerHTML = '';
+                valueEl.className = 'value value-image';
+
+                if (!value || value.trim() === '') {
+                    valueEl.textContent = '(No image URL provided)';
+                    valueEl.className = 'value empty';
+                } else {
+                    // Create image element
+                    const img = document.createElement('img');
+                    img.src = value;
+                    let altText = 'Image';
+                    if (fieldName === 'qr_image') {
+                        altText = 'QR Image';
+                    } else if (fieldName === 'png_image_url') {
+                        altText = 'Person Image';
+                    } else if (fieldName === 'input_string_image') {
+                        altText = 'Input Image';
+                    }
+                    img.alt = altText;
+                    img.onerror = function () {
+                        this.style.display = 'none';
+                        const errorMsg = document.createElement('p');
+                        errorMsg.textContent = 'Failed to load image. URL: ' + value;
+                        errorMsg.style.color = 'var(--danger)';
+                        valueEl.appendChild(errorMsg);
+                    };
+
+                    valueEl.appendChild(img);
+
+                    // For input_string_image (upload_qr), show QR string if available
+                    if (fieldName === 'input_string_image' && qrString) {
+                        const qrStringDiv = document.createElement('div');
+                        qrStringDiv.style.marginTop = '20px';
+                        qrStringDiv.style.padding = '15px';
+                        qrStringDiv.style.background = '#f8f9fa';
+                        qrStringDiv.style.borderRadius = '8px';
+                        qrStringDiv.style.border = '1px solid var(--medium-gray)';
+                        
+                        const qrStringLabel = document.createElement('h5');
+                        qrStringLabel.style.margin = '0 0 10px 0';
+                        qrStringLabel.style.color = 'var(--primary-blue)';
+                        qrStringLabel.style.fontSize = '14px';
+                        qrStringLabel.innerHTML = '<i class="fas fa-qrcode"></i> QR String:';
+                        qrStringDiv.appendChild(qrStringLabel);
+                        
+                        const qrStringText = document.createElement('div');
+                        qrStringText.style.fontFamily = 'Courier New, monospace';
+                        qrStringText.style.fontSize = '12px';
+                        qrStringText.style.wordBreak = 'break-all';
+                        qrStringText.style.whiteSpace = 'pre-wrap';
+                        qrStringText.style.background = '#ffffff';
+                        qrStringText.style.padding = '10px';
+                        qrStringText.style.borderRadius = '4px';
+                        qrStringText.style.border = '1px solid #e0e0e0';
+                        qrStringText.style.maxHeight = '200px';
+                        qrStringText.style.overflowY = 'auto';
+                        qrStringText.textContent = qrString;
+                        qrStringDiv.appendChild(qrStringText);
+                        
+                        valueEl.appendChild(qrStringDiv);
+                    }
+
+                    // Add URL text below image (or below QR string if present)
+                    const urlText = document.createElement('p');
+                    urlText.textContent = value;
+                    urlText.style.marginTop = '15px';
+                    urlText.style.wordBreak = 'break-all';
+                    urlText.style.fontSize = '12px';
+                    urlText.style.color = 'var(--text-light)';
+
+                    valueEl.appendChild(urlText);
+                }
+            } else {
+                // Show field label and field value for non-image fields
+                fieldLabel.style.display = 'block';
+                fieldEl.style.display = 'block';
+
+                document.getElementById('modalTitle').textContent = 'View ' + fieldName.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                fieldEl.textContent = fieldName;
+
+                if (!value || value.trim() === '') {
+                    valueEl.textContent = '(Empty)';
+                    valueEl.className = 'value empty';
+                } else {
+                    valueEl.textContent = value;
+                    valueEl.className = 'value';
+                }
+            }
+
+            modal.style.display = 'block';
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('viewModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function (event) {
+            const modal = document.getElementById('viewModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+
+</html>

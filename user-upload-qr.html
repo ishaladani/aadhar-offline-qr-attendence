@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload QR Image - Aadhaar Attendance</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="common-navbar.css">
+    <script src="common-navbar.js"></script>
+    <style>
+/* Aadhaar Color Scheme */
+:root {
+    --primary-blue: #003E7E;
+    --secondary-blue: #0047AB;
+    --accent-orange: #FF9933;
+    --accent-green: #138808;
+    --light-blue: #E8F4F8;
+    --dark-navy: #001F3F;
+    --white: #FFFFFF;
+    --light-gray: #F5F5F5;
+    --medium-gray: #E0E0E0;
+    --text-dark: #333333;
+    --text-light: #666666;
+    --success: #28a745;
+    --warning: #ffc107;
+    --danger: #dc3545;
+    --info: #17a2b8;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+    color: var(--text-dark);
+    min-height: 100vh;
+}
+
+.dashboard {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--light-gray);
+}
+
+.main-content {
+    flex: 1;
+    margin-left: 0;
+    padding: 30px;
+}
+
+.content-header {
+    background: var(--white);
+    padding: 25px 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.content-header h1 {
+    color: var(--primary-blue);
+    font-size: 28px;
+    margin-bottom: 5px;
+}
+
+.content-header p {
+    color: var(--text-light);
+    font-size: 14px;
+}
+
+.content-card {
+    background: var(--white);
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    margin-bottom: 25px;
+}
+
+.card-title {
+    font-size: 20px;
+    color: var(--primary-blue);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.card-title i {
+    color: var(--accent-orange);
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    display: block;
+    color: var(--text-dark);
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.file-upload-area {
+    border: 2px dashed var(--medium-gray);
+    border-radius: 12px;
+    padding: 40px;
+    text-align: center;
+    background: var(--light-gray);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    position: relative;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.file-upload-area:hover {
+    border-color: var(--primary-blue);
+    background: var(--light-blue);
+}
+
+.file-upload-area.dragover {
+    border-color: var(--accent-orange);
+    background: var(--light-blue);
+}
+
+.file-upload-area i {
+    font-size: 48px;
+    color: var(--primary-blue);
+    margin-bottom: 15px;
+}
+
+.file-upload-area p {
+    color: var(--text-light);
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.file-upload-area small {
+    color: var(--text-light);
+    font-size: 13px;
+    display: block;
+}
+
+.file-input {
+    display: none;
+}
+
+.file-name {
+    margin-top: 15px;
+    padding: 10px;
+    background: var(--white);
+    border-radius: 8px;
+    color: var(--text-dark);
+    font-size: 14px;
+    display: none;
+}
+
+.file-name.show {
+    display: block;
+}
+
+.btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+    color: var(--white);
+}
+
+.btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 71, 171, 0.3);
+}
+
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-info {
+    background: linear-gradient(135deg, var(--info), #17a2b8);
+    color: var(--white);
+}
+
+.btn-info:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(23, 162, 184, 0.3);
+}
+
+.btn-info:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.alert {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 15px 20px;
+    border-radius: 8px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+    animation: slideIn 0.5s ease;
+    max-width: 400px;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateX(100px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.alert-success {
+    background: #d4edda;
+    color: #155724;
+    border-left: 4px solid #28a745;
+}
+
+.alert-error {
+    background: #f8d7da;
+    color: #721c24;
+    border-left: 4px solid #dc3545;
+}
+
+.alert-info {
+    background: #d1ecf1;
+    color: #0c5460;
+    border-left: 4px solid #17a2b8;
+}
+
+.loading {
+    text-align: center;
+    padding: 40px;
+}
+
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid var(--medium-gray);
+    border-top-color: var(--secondary-blue);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 20px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.button-group {
+    display: flex;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.preview-image {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.preview-image img {
+    max-width: 100%;
+    max-height: 300px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.upload-content {
+    transition: all 0.3s ease;
+}
+
+.upload-content.hide {
+    display: none;
+}
+
+.file-upload-area .preview-img-inside {
+    max-width: 90%;
+    max-height: 280px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    margin-top: 10px;
+}
+
+@media (max-width: 768px) {
+    .main-content { padding: 18px; }
+    .content-card { padding: 20px; }
+    .button-group {
+        flex-direction: column;
+    }
+    .button-group .btn {
+        width: 100%;
+    }
+}
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Top Navigation -->
+        <header class="top-nav">
+            <div id="commonNavbar"></div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content no-sidebar">
+            <!-- Upload QR Image Section -->
+            <section id="uploadSection">
+                <div class="content-header">
+                    <h1><i class="fas fa-upload"></i> Upload QR Image</h1>
+                    <p>Upload a PNG, JPG, or JPEG image containing Aadhaar QR code to extract information</p>
+                </div>
+
+                <div class="content-card">
+                    <h2 class="card-title">
+                        <i class="fas fa-qrcode"></i>
+                        Upload QR Code Image
+                    </h2>
+                    
+                    <div class="form-group">
+                        <label for="qrImageFile">Select QR Image File</label>
+                        <div class="file-upload-area" id="fileUploadArea">
+                            <div class="upload-content" id="uploadContent">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Click to browse or drag and drop your QR image here</p>
+                                <small>Supported formats: PNG, JPG, JPEG</small>
+                            </div>
+                            <img id="previewImgInside" class="preview-img-inside" style="display: none;" alt="Preview">
+                            <input type="file" id="qrImageFile" class="file-input" accept=".png,.jpg,.jpeg,image/png,image/jpeg">
+                        </div>
+                        <div class="file-name" id="fileName"></div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" id="uploadBtn" disabled>
+                            <i class="fas fa-upload"></i>
+                            Upload & Decode
+                        </button>
+                        <button type="button" class="btn btn-info" id="infoBtn" disabled style="display: none;">
+                            <i class="fas fa-info-circle"></i>
+                            Get Info
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Alert Message -->
+    <div id="alertMessage" class="alert" style="display: none;"></div>
+
+    <script>
+        // ================= API CONFIG =================
+        const API_BASE_URL = 'https://api-aadhar-offline-qr-attendence.bonrix.in';
+        
+        // ================= AUTH =================
+        function getAuthHeaders() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = 'index.html';
+                return {};
+            }
+            return {
+                'Authorization': `Bearer ${token}`
+            };
+        }
+
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const role = localStorage.getItem('role');
+            if (!token || role !== 'user') {
+                window.location.href = 'index.html';
+                return false;
+            }
+            return true;
+        }
+
+        // ================= UI HELPERS =================
+        function showAlert(message, type = 'info') {
+            let alertDiv = document.getElementById('alertMessage');
+            if (!alertDiv) return;
+        
+            alertDiv.textContent = message;
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.style.display = 'block';
+        
+            setTimeout(() => {
+                alertDiv.style.display = 'none';
+            }, 4000);
+        }
+
+        // ================= FILE HANDLING =================
+        const fileInput = document.getElementById('qrImageFile');
+        const fileUploadArea = document.getElementById('fileUploadArea');
+        const fileName = document.getElementById('fileName');
+        const uploadContent = document.getElementById('uploadContent');
+        const previewImgInside = document.getElementById('previewImgInside');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const infoBtn = document.getElementById('infoBtn');
+
+        let selectedFile = null;
+
+        // Click to browse
+        fileUploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            handleFileSelect(e.target.files[0]);
+        });
+
+        // Drag and drop
+        fileUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.add('dragover');
+        });
+
+        fileUploadArea.addEventListener('dragleave', () => {
+            fileUploadArea.classList.remove('dragover');
+        });
+
+        fileUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileSelect(files[0]);
+            }
+        });
+
+        function handleFileSelect(file) {
+            if (!file) return;
+
+            // Validate file type
+            const validTypes = ['image/png', 'image/jpeg', 'image/jpg'];
+            const validExtensions = ['.png', '.jpg', '.jpeg'];
+            const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
+
+            if (!validTypes.includes(file.type) && !validExtensions.includes(fileExtension)) {
+                showAlert('Invalid file type. Please upload PNG, JPG, or JPEG image', 'error');
+                return;
+            }
+
+            selectedFile = file;
+            fileName.textContent = `Selected: ${file.name}`;
+            fileName.classList.add('show');
+
+            // Show preview inside the upload box
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                // Hide upload content and show image inside the box
+                uploadContent.classList.add('hide');
+                previewImgInside.src = e.target.result;
+                previewImgInside.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+
+            // Enable buttons
+            uploadBtn.disabled = false;
+            infoBtn.disabled = false;
+        }
+
+        // ================= UPLOAD & DECODE =================
+        async function uploadAndDecode() {
+            if (!selectedFile) {
+                showAlert('Please select a file first', 'error');
+                return;
+            }
+
+            if (!checkAuth()) return;
+
+            try {
+                uploadBtn.disabled = true;
+                infoBtn.disabled = true;
+                uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+                const formData = new FormData();
+                formData.append('qr_image', selectedFile);
+
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_BASE_URL}/upload-qr-image`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Store result in sessionStorage
+                    try {
+                        sessionStorage.setItem('qr_upload_result', JSON.stringify(result));
+                        // Redirect to result page
+                        window.location.href = 'user-upload-qr-result.html';
+                    } catch (storageError) {
+                        console.warn('sessionStorage failed:', storageError);
+                        showAlert('Failed to store result. Please try again.', 'error');
+                    }
+                } else {
+                    showAlert(result.error || 'Upload and decode failed', 'error');
+                    uploadBtn.disabled = false;
+                    infoBtn.disabled = false;
+                    uploadBtn.innerHTML = '<i class="fas fa-upload"></i> Upload & Decode';
+                }
+
+            } catch (err) {
+                console.error(err);
+                showAlert('Server connection error. Please try again.', 'error');
+                uploadBtn.disabled = false;
+                infoBtn.disabled = false;
+                uploadBtn.innerHTML = '<i class="fas fa-upload"></i> Upload & Decode';
+            }
+        }
+
+        // ================= INFO BUTTON =================
+        async function getInfo() {
+            // Same as upload and decode
+            await uploadAndDecode();
+        }
+
+        // ================= EVENT LISTENERS =================
+        uploadBtn.addEventListener('click', uploadAndDecode);
+        infoBtn.addEventListener('click', getInfo);
+
+        // ================= INIT =================
+        // Initialize common navbar
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCommonNavbar('user-upload-qr.html');
+            loadUserInfo();
+        });
+        
+        // Check auth on page load
+        if (!checkAuth()) {
+            // Redirect will happen in checkAuth
+        }
+    </script>
+</body>
+</html>
+

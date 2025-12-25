@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Registrations - Aadhaar Attendance</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="common-navbar.css">
+    <script src="common-navbar.js"></script>
+    <style>
+        :root {
+            --primary-blue: #003E7E;
+            --secondary-blue: #0047AB;
+            --accent-orange: #FF9933;
+            --accent-green: #138808;
+            --light-blue: #E8F4F8;
+            --dark-navy: #001F3F;
+            --white: #FFFFFF;
+            --light-gray: #F5F5F5;
+            --medium-gray: #E0E0E0;
+            --text-dark: #333333;
+            --text-light: #666666;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #17a2b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light-gray);
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        .dashboard {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+        }
+
+        .content-header {
+            background: var(--white);
+            padding: 25px 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .content-header h1 {
+            color: var(--primary-blue);
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .content-card {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            color: var(--primary-blue);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--medium-gray);
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .hotel-list {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .hotel-item {
+            padding: 15px;
+            border: 1px solid var(--medium-gray);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .hotel-item:hover {
+            border-color: var(--primary-blue);
+            background: var(--light-blue);
+        }
+
+        .hotel-item.selected {
+            border-color: var(--primary-blue);
+            background: var(--light-blue);
+        }
+
+        .hotel-item h4 {
+            color: var(--primary-blue);
+            margin-bottom: 5px;
+        }
+
+        .hotel-item p {
+            color: var(--text-light);
+            font-size: 12px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Table Styles */
+        .table-wrapper {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--white);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .data-table thead {
+            background: var(--primary-blue);
+            color: var(--white);
+        }
+
+        .data-table th {
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table tbody tr {
+            border-bottom: 1px solid var(--medium-gray);
+            transition: background 0.2s;
+        }
+
+        .data-table tbody tr:hover {
+            background: var(--light-blue);
+        }
+
+        .data-table td {
+            padding: 15px 12px;
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+
+        .data-table td:last-child {
+            white-space: nowrap;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-icon {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-icon:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-details {
+            background: var(--info);
+            color: var(--white);
+        }
+
+        .btn-download {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .btn-copy {
+            background: var(--accent-orange);
+            color: var(--white);
+        }
+
+        .btn-location {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .copy-btn {
+            background: var(--accent-orange);
+            color: var(--white);
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: #e68900;
+        }
+
+        .whatsapp-btn {
+            background: #25D366;
+            color: var(--white);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .whatsapp-btn:hover {
+            background: #20ba5a;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary-blue);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary-blue);
+        }
+
+        /* Pagination Styles */
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 15px;
+        }
+
+        .pagination-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--medium-gray);
+            background: var(--white);
+            color: var(--text-dark);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            background: var(--primary-blue);
+            color: var(--white);
+            border-color: var(--primary-blue);
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination-info {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background-color: var(--white);
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 900px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            background: var(--primary-blue);
+            color: var(--white);
+            padding: 20px 30px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .modal-close {
+            color: var(--white);
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .modal-close:hover {
+            transform: scale(1.2);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .detail-item {
+            padding: 15px;
+            background: var(--light-blue);
+            border-radius: 8px;
+        }
+
+        .detail-item label {
+            display: block;
+            font-weight: 600;
+            color: var(--primary-blue);
+            margin-bottom: 5px;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .detail-item span {
+            color: var(--text-dark);
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard">
+        <header class="top-nav">
+            <div id="commonNavbar"></div>
+        </header>
+
+        <div class="main-content">
+            <div class="content-header">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h1><i class="fas fa-list"></i> All Hotel Registrations</h1>
+                        <p>View and manage all hotel guest registrations</p>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="showAddHotelForm()">
+                        <i class="fas fa-plus"></i> Add New Hotel
+                    </button>
+                </div>
+            </div>
+
+            <div id="alertMessage" class="alert"></div>
+
+            <!-- Hotel Registrations Table Section -->
+            <div class="content-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 class="card-title" style="margin-bottom: 0;">
+                        <i class="fas fa-table"></i>
+                        Registrations List
+                    </h2>
+                    <button class="btn btn-primary" onclick="window.location.href='hotel-kyc.html'">
+                        <i class="fas fa-plus"></i>
+                        Booking Room
+                    </button>
+                </div>
+
+                <div id="registrationsTableContainer">
+                    <div class="table-wrapper">
+                        <table id="registrationsTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Token</th>
+                                    <th>Hotel</th>
+                                    <th>Room No</th>
+                                    <th>Guest Name</th>
+                                    <th>Mobile</th>
+                                    <th>Adult</th>
+                                    <th>Kids</th>
+                                    <th>Check-in</th>
+                                    <th>KYC Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="registrationsTableBody">
+                                <tr>
+                                    <td colspan="8" style="text-align: center; padding: 20px;">
+                                        <i class="fas fa-spinner fa-spin"></i> Loading...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination-container" id="paginationContainer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Hotel Modal -->
+    <div id="addHotelModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-building"></i> Add New Hotel</h2>
+                <span class="modal-close" onclick="closeHotelModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addHotelForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Hotel Name *</label>
+                            <input type="text" id="hotelName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>City</label>
+                            <input type="text" id="hotelCity">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea id="hotelAddress" rows="2"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Mobile Number</label>
+                            <input type="tel" id="hotelMobile">
+                        </div>
+                        <div class="form-group">
+                            <label>Pincode</label>
+                            <input type="text" id="hotelPincode">
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                        <button type="button" class="btn" onclick="closeHotelModal()" style="background: var(--medium-gray);">
+                            Cancel
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="saveHotel()">
+                            <i class="fas fa-save"></i> Save Hotel
+                        </button>
+                    </div>
+                </form>
+
+                <hr style="margin: 30px 0; border: none; border-top: 1px solid var(--medium-gray);">
+
+                <h3 style="color: var(--primary-blue); margin-bottom: 20px;">
+                    <i class="fas fa-list"></i> Hotels List
+                </h3>
+                <div id="hotelList" class="hotel-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Hotel Modal -->
+    <div id="hotelEditModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-edit"></i> Edit Hotel Details</h2>
+                <span class="modal-close" onclick="closeHotelEditModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="hotelEditForm">
+                    <input type="hidden" id="editHotelId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Hotel Name *</label>
+                            <input type="text" id="editHotelName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>City</label>
+                            <input type="text" id="editHotelCity">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea id="editHotelAddress" rows="2"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Mobile Number</label>
+                            <input type="tel" id="editHotelMobile">
+                        </div>
+                        <div class="form-group">
+                            <label>Pincode</label>
+                            <input type="text" id="editHotelPincode">
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                        <button type="button" class="btn" onclick="closeHotelEditModal()" style="background: var(--medium-gray);">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Details Modal -->
+    <div id="bookingDetailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-id-card"></i> KYC Details</h2>
+                <div class="modal-header-actions">
+                    <span class="modal-close" onclick="closeBookingModal()">&times;</span>
+                </div>
+            </div>
+            <div class="modal-body" id="bookingDetailsContent">
+                <!-- Details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Send WhatsApp Modal -->
+    <div id="sendWhatsAppModal" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h2><i class="fab fa-whatsapp"></i> Send WhatsApp Message</h2>
+                <span class="modal-close" onclick="closeSendWhatsAppModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>KYC Link</label>
+                    <div style="display: flex; gap: 10px;">
+                        <textarea id="sendModalKycLinkTextarea" readonly rows="2" style="flex: 1; resize: vertical; font-family: monospace; font-size: 12px;"></textarea>
+                        <button type="button" class="copy-btn" onclick="copySendModalKycLink()" style="align-self: flex-start; padding: 10px 16px;">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>WhatsApp Message (Editable)</label>
+                    <textarea id="sendModalWhatsappMessageTextarea" rows="8" style="resize: vertical;"></textarea>
+                </div>
+
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                    <button type="button" class="btn" onclick="closeSendWhatsAppModal()" style="background: var(--medium-gray);">
+                        Cancel
+                    </button>
+                    <button type="button" class="whatsapp-btn" onclick="sendWhatsAppFromModal()">
+                        <i class="fab fa-whatsapp"></i> Send via WhatsApp
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'https://api-aadhar-offline-qr-attendence.bonrix.in';
+
+        function getAuthHeaders() {
+            const token = localStorage.getItem('token');
+            return {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            };
+        }
+
+        let currentPage = 1;
+        let totalPages = 1;
+        let currentRegistrationToken = null;
+
+        // Load navbar and user info
+        document.addEventListener('DOMContentLoaded', function () {
+            loadCommonNavbar('hotel-registrations.html');
+            loadUserInfo();
+            loadRegistrations(1);
+            loadHotels();
+        });
+
+        async function loadRegistrations(page = 1) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/hotel-registrations?page=${page}&per_page=10`, {
+                    headers: getAuthHeaders()
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const tbody = document.getElementById('registrationsTableBody');
+                    currentPage = data.pagination.page;
+                    totalPages = data.pagination.total_pages;
+
+                    if (data.data && data.data.length > 0) {
+                        tbody.innerHTML = data.data.map(reg => `
+                            <tr>
+                                <td><code style="font-size: 11px;">${reg.registration_token}</code></td>
+                                <td>
+                                    <strong>${reg.hotel_name || 'N/A'}</strong><br>
+                                    <small style="color: var(--text-light);">${reg.hotel_city || ''} ${reg.hotel_pincode || ''}</small>
+                                </td>
+                                <td>${reg.room_no || 'N/A'}</td>
+                                <td>${reg.name || 'N/A'}</td>
+                                <td>${reg.mobile_no || 'N/A'}</td>
+                                <td>${reg.adult_count ?? 0}</td>
+                                <td>${reg.kids_count ?? 0}</td>
+                                <td>${formatDate(reg.checkin_time)}</td>
+                                <td>
+                                    <span class="status-badge status-${reg.kyc_status || 'pending'}">
+                                        ${(reg.kyc_status || 'pending').toUpperCase()}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-icon btn-details" onclick="showBookingDetails('${reg.registration_token}')" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        ${reg.location_cordinate ? `
+                                            <button class="btn-icon btn-location" onclick="openLocationMap('${reg.location_cordinate}', '${(reg.hotel_name || '').replace(/'/g, "\\'")}')" title="View Location">
+                                                <i class="fas fa-map-marker-alt"></i>
+                                            </button>
+                                        ` : ''}
+                                        ${reg.kyc_link ? `
+                                            <button class="btn-icon btn-copy" onclick="copyKycLinkToClipboard('${reg.kyc_link}')" title="Copy Link">
+                                                <i class="fas fa-copy"></i>
+                                            </button>
+                                        ` : ''}
+                                        ${reg.kyc_link ? `
+                                            <button class="btn-icon btn-success" onclick="openSendWhatsAppModal('${reg.registration_token}', '${(reg.name || '').replace(/'/g, "\\'")}', '${(reg.hotel_name || '').replace(/'/g, "\\'")}', '${reg.room_no || ''}', '${reg.mobile_no || ''}', '${reg.kyc_link}')" title="Send WhatsApp">
+                                                <i class="fab fa-whatsapp"></i>
+                                            </button>
+                                        ` : ''}
+                                         ${reg.pdf_path ? `
+                                            <button class="btn-icon btn-download" onclick="downloadPDF('${reg.pdf_path}')" title="Download PDF">
+                                                <i class="fas fa-download"></i>
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('');
+                    } else {
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="8" style="text-align: center; padding: 30px; color: var(--text-light);">
+                                    <i class="fas fa-inbox" style="font-size: 48px; margin-bottom: 10px; opacity: 0.3;"></i><br>
+                                    No registrations found
+                                </td>
+                            </tr>
+                        `;
+                    }
+
+                    renderPagination();
+                } else {
+                    showAlert(data.error || 'Failed to load registrations', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading registrations:', error);
+                showAlert('Error loading registrations: ' + error.message, 'error');
+            }
+        }
+
+        function renderPagination() {
+            const container = document.getElementById('paginationContainer');
+
+            if (totalPages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+
+            let html = `
+                <button class="pagination-btn" onclick="loadRegistrations(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>
+                    <i class="fas fa-chevron-left"></i> Previous
+                </button>
+                <span class="pagination-info">Page ${currentPage} of ${totalPages}</span>
+                <button class="pagination-btn" onclick="loadRegistrations(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>
+                    Next <i class="fas fa-chevron-right"></i>
+                </button>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        async function showBookingDetails(token) {
+            const content = document.getElementById('bookingDetailsContent');
+            const modal = document.getElementById('bookingDetailsModal');
+            
+            // Store current token for print function
+            currentRegistrationToken = token;
+            
+            // Open modal immediately with loading indicator
+            content.innerHTML = `
+                <div style="text-align: center; padding: 60px 20px;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 48px; color: var(--primary-blue); margin-bottom: 20px;"></i>
+                    <p style="color: var(--text-dark); font-size: 16px; margin-top: 15px;">Loading data...</p>
+                </div>
+            `;
+            modal.style.display = 'block';
+
+            const api_key = localStorage.getItem('api_key');
+            try {
+                // Fetch hotel registration details
+                let registrationInfo = null;
+                try {
+                    const regResponse = await fetch(`${API_BASE_URL}/api/hotel-registrations?page=1&per_page=1000`, {
+                        headers: getAuthHeaders()
+                    });
+                    const regData = await regResponse.json();
+                    if (regData.success && regData.data) {
+                        registrationInfo = regData.data.find(reg => reg.registration_token === token);
+                    }
+                } catch (regError) {
+                    console.error('Error loading registration data:', regError);
+                }
+
+                // Fetch KYC data
+                const response = await fetch(`${API_BASE_URL}/api/hotel-kyc-data/${token}`, {
+                    headers: {
+                        'Authorization': `Bearer ${api_key}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const result = await response.json();
+
+                // Start building HTML with hotel registration details first
+                let html = '';
+
+                // Add Hotel Registration Details at the top
+                if (registrationInfo) {
+                    html += `
+                        <div style="margin-bottom: 30px; padding: 20px; background: var(--light-blue); border-radius: 12px; border: 2px solid var(--primary-blue);">
+                            <h3 style="color: var(--primary-blue); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--primary-blue);">
+                                <i class="fas fa-building"></i> Hotel Registration Details
+                            </h3>
+                            <div class="details-grid">
+                                <div class="detail-item">
+                                    <label>Registration Token</label>
+                                    <span><code style="font-size: 12px;">${registrationInfo.registration_token || 'N/A'}</code></span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>Hotel Name</label>
+                                    <span><strong>${registrationInfo.hotel_name || 'N/A'}</strong></span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>City</label>
+                                    <span>${registrationInfo.hotel_city || 'N/A'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>Pincode</label>
+                                    <span>${registrationInfo.hotel_pincode || 'N/A'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>Room Number</label>
+                                    <span>${registrationInfo.room_no || 'N/A'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>Guest Name</label>
+                                    <span><strong>${registrationInfo.name || 'N/A'}</strong></span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>Mobile Number</label>
+                                    <span>${registrationInfo.mobile_no || 'N/A'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>Adults</label>
+                                    <span>${registrationInfo.adult_count ?? 0}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>Kids</label>
+                                    <span>${registrationInfo.kids_count ?? 0}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>Check-in Time</label>
+                                    <span>${registrationInfo.checkin_time ? formatDate(registrationInfo.checkin_time) : 'N/A'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>KYC Status</label>
+                                    <span class="status-badge status-${registrationInfo.kyc_status || 'pending'}">
+                                        ${(registrationInfo.kyc_status || 'pending').toUpperCase()}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Add KYC Details section header
+                html += `
+                    <div style="margin-bottom: 20px; padding: 15px; background: var(--primary-blue); border-radius: 8px;">
+                        <h3 style="color: var(--white); margin: 0;">
+                            <i class="fas fa-id-card"></i> KYC Details
+                        </h3>
+                    </div>
+                `;
+
+                // Display the API response data
+                if (result && result.success && result.data && Array.isArray(result.data)) {
+                    // Loop through each member in the data array
+                    result.data.forEach((member, index) => {
+                        const memberType = member.member_type || 'N/A';
+                        const memberTypeLabel = memberType.charAt(0).toUpperCase() + memberType.slice(1);
+                        const matchStatus = member.match_status || 'N/A';
+                        const matchStatusClass = matchStatus === 'matched' ? 'status-completed' : 'status-pending';
+                        
+                        html += `
+                            <div style="margin-bottom: 30px; padding: 20px; background: var(--light-blue); border-radius: 12px; border: 2px solid var(--primary-blue);">
+                                <h3 style="color: var(--primary-blue); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--primary-blue);">
+                                    <i class="fas fa-user"></i> ${memberTypeLabel} ${member.member_index !== undefined ? `#${member.member_index + 1}` : ''}
+                                </h3>
+                                
+                                <div class="details-grid">
+                                    <div class="detail-item">
+                                        <label>ID</label>
+                                        <span>${member.id || 'N/A'}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label>Registration Token</label>
+                                        <span><code style="font-size: 12px;">${member.registration_token || 'N/A'}</code></span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label>User ID</label>
+                                        <span>${member.user_id || 'N/A'}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label>Name</label>
+                                        <span><strong>${member.name || 'N/A'}</strong></span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label>Age</label>
+                                        <span>${member.age !== null && member.age !== undefined ? member.age : 'N/A'}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label>Member Type</label>
+                                        <span class="status-badge ${memberType === 'adult' ? 'status-completed' : 'status-pending'}">${memberType.toUpperCase()}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label>Member Index</label>
+                                        <span>${member.member_index !== null && member.member_index !== undefined ? member.member_index : 'N/A'}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label>Aadhaar Number</label>
+                                        <span>${member.aadhaar_number || 'N/A'}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label>Match Status</label>
+                                        <span class="status-badge ${matchStatusClass}">${matchStatus.replace(/_/g, ' ').toUpperCase()}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label>Match Percentage</label>
+                                        <span>${member.match_percentage ? `${member.match_percentage}%` : 'N/A'}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label>Created At</label>
+                                        <span>${member.created_at ? formatDate(member.created_at) : 'N/A'}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label>Updated At</label>
+                                        <span>${member.updated_at ? formatDate(member.updated_at) : 'N/A'}</span>
+                                    </div>
+                                </div>
+                                
+                                <div style="margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                                    ${member.customer_photo_base64 ? `
+                                        <div style="text-align: center;">
+                                            <label style="display: block; font-weight: 600; color: var(--primary-blue); margin-bottom: 10px; font-size: 12px; text-transform: uppercase;">Customer Photo</label>
+                                            <img src="data:image/png;base64,${member.customer_photo_base64}" 
+                                                 alt="Customer Photo" 
+                                                 style="max-width: 200px; min-width: 200px; max-height: 200px; border-radius: 8px; border: 2px solid var(--medium-gray); box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                                        </div>
+                                    ` : ''}
+                                    ${member.aadhaar_photo_base64 ? `
+                                        <div style="text-align: center;">
+                                            <label style="display: block; font-weight: 600; color: var(--primary-blue); margin-bottom: 10px; font-size: 12px; text-transform: uppercase;">Aadhaar Photo</label>
+                                            <img src="data:image/png;base64,${member.aadhaar_photo_base64}" 
+                                                 alt="Aadhaar Photo" 
+                                                 style="max-width: 200px; min-width: 200px; height: auto; border-radius: 8px; border: 2px solid var(--medium-gray); box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                                        </div>
+                                    ` : ''}
+                                    ${member.aadhaar_qr_image_base64 ? `
+                                        <div style="text-align: center;">
+                                            <label style="display: block; font-weight: 600; color: var(--primary-blue); margin-bottom: 10px; font-size: 12px; text-transform: uppercase;">Aadhaar QR Code</label>
+                                            <img src="data:image/jpeg;base64,${member.aadhaar_qr_image_base64}" 
+                                                 alt="Aadhaar QR Code" 
+                                                 style="max-width: 75%; height: auto; border-radius: 8px; border: 2px solid var(--medium-gray); box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    if (result.data.length === 0) {
+                        html += '<p style="text-align: center; color: var(--text-light); padding: 20px;">No KYC data found for this registration.</p>';
+                    }
+                } else {
+                    html += '<p style="text-align: center; color: var(--text-light); padding: 20px;">No KYC data found for this registration.</p>';
+                }
+
+                content.innerHTML = html;
+            } catch (error) {
+                console.error('Error loading KYC data:', error);
+                content.innerHTML = `
+                    <div style="text-align: center; padding: 40px 20px;">
+                        <i class="fas fa-exclamation-circle" style="font-size: 48px; color: var(--danger); margin-bottom: 20px;"></i>
+                        <p style="color: var(--text-dark); font-size: 16px; margin-top: 15px;">Error loading KYC data: ${error.message}</p>
+                        <button class="btn btn-primary" onclick="showBookingDetails('${token}')" style="margin-top: 20px;">
+                            <i class="fas fa-redo"></i> Retry
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function closeBookingModal() {
+            document.getElementById('bookingDetailsModal').style.display = 'none';
+            currentRegistrationToken = null;
+        }
+
+        let currentSendModalData = {
+            mobile: '',
+            kycLink: '',
+            guestName: '',
+            hotelName: '',
+            roomNo: ''
+        };
+
+        function openSendWhatsAppModal(token, guestName, hotelName, roomNo, mobileNo, kycLink) {
+            currentSendModalData = {
+                mobile: mobileNo || '',
+                kycLink: kycLink || '',
+                guestName: guestName || 'Guest',
+                hotelName: hotelName || 'the hotel',
+                roomNo: roomNo || 'N/A'
+            };
+
+            // Populate KYC link textarea
+            document.getElementById('sendModalKycLinkTextarea').value = kycLink || '';
+
+            // Create and populate WhatsApp message
+            const defaultMessage = `Hello ${guestName || 'Guest'}!
+
+You have a booking in ${hotelName || 'the hotel'}, Room Number: ${roomNo || 'N/A'}
+Please complete your KYC verification using the link below:
+${kycLink || ''}
+
+Thank you!`;
+
+            document.getElementById('sendModalWhatsappMessageTextarea').value = defaultMessage;
+
+            // Show modal
+            document.getElementById('sendWhatsAppModal').style.display = 'block';
+        }
+
+        function closeSendWhatsAppModal() {
+            document.getElementById('sendWhatsAppModal').style.display = 'none';
+            currentSendModalData = {
+                mobile: '',
+                kycLink: '',
+                guestName: '',
+                hotelName: '',
+                roomNo: ''
+            };
+        }
+
+        function copySendModalKycLink() {
+            const linkTextarea = document.getElementById('sendModalKycLinkTextarea');
+            const linkText = linkTextarea.value;
+
+            if (!linkText) {
+                showAlert('No link to copy', 'error');
+                return;
+            }
+
+            navigator.clipboard.writeText(linkText).then(() => {
+                showAlert('Link copied to clipboard!', 'success');
+            }).catch(() => {
+                showAlert('Failed to copy link', 'error');
+            });
+        }
+
+        function sendWhatsAppFromModal() {
+            if (!currentSendModalData.mobile) {
+                showAlert('Mobile number not available', 'error');
+                return;
+            }
+
+            // Get the message from the editable textarea
+            const messageTextarea = document.getElementById('sendModalWhatsappMessageTextarea');
+            const message = messageTextarea.value.trim();
+
+            if (!message) {
+                showAlert('Please enter a message', 'error');
+                return;
+            }
+
+            // Remove any non-digit characters
+            const mobile = currentSendModalData.mobile.replace(/\D/g, '');
+
+            // Generate WhatsApp link (using wa.me format) with the edited message
+            const whatsappLink = `https://wa.me/${mobile}?text=${encodeURIComponent(message)}`;
+
+            // Open in new tab
+            window.open(whatsappLink, '_blank');
+        }
+
+        async function downloadPDF(pdfPath) {
+    try {
+        // Show loading indicator
+        showAlert('Preparing PDF download...', 'info');
+        
+        // Construct full URL
+        const pdfUrl = `${API_BASE_URL}/${pdfPath}`;
+        
+        // Fetch with authentication headers
+        const response = await fetch(pdfUrl, {
+            method: 'GET',
+            headers: getAuthHeaders(),
+            mode: 'cors'
+        });
+        
+        if (!response.ok) {
+            throw new Error(`Failed to fetch PDF: ${response.status}`);
+        }
+        
+        // Get the blob data
+        const blob = await response.blob();
+        
+        // Create blob URL
+        const blobUrl = window.URL.createObjectURL(blob);
+        
+        // Create download link
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        
+        // Extract filename from path or use content-disposition header
+        let filename = pdfPath.split('/').pop() || 'document.pdf';
+        
+        // Try to get filename from content-disposition header
+        const contentDisposition = response.headers.get('content-disposition');
+        if (contentDisposition) {
+            const filenameMatch = contentDisposition.match(/filename="?(.+?)"?$/);
+            if (filenameMatch && filenameMatch[1]) {
+                filename = filenameMatch[1];
+            }
+        }
+        
+        link.download = filename;
+        
+        // Append to body, click, and remove
+        document.body.appendChild(link);
+        link.click();
+        
+        // Clean up
+        setTimeout(() => {
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(blobUrl);
+            showAlert('PDF downloaded successfully!', 'success');
+        }, 100);
+        
+    } catch (error) {
+        console.error('Error downloading PDF:', error);
+        showAlert(`Failed to download PDF: ${error.message}`, 'error');
+        
+        // Fallback: open in new tab if fetch fails
+        setTimeout(() => {
+            const pdfUrl = `${API_BASE_URL}/${pdfPath}`;
+            window.open(pdfUrl, '_blank');
+        }, 1000);
+    }
+}
+
+        function copyKycLinkToClipboard(link) {
+            navigator.clipboard.writeText(link).then(() => {
+                showAlert('Link copied to clipboard!', 'success');
+            }).catch(() => {
+                showAlert('Failed to copy link', 'error');
+            });
+        }
+
+        function openLocationMap(locationCoordinate, hotelName = '') {
+            if (!locationCoordinate) {
+                showAlert('Location coordinates not available', 'error');
+                return;
+            }
+
+            try {
+                // Parse coordinates - could be in format "lat,lon" or "lat, lon" or JSON string or object
+                let lat, lon;
+                let coordData = locationCoordinate;
+                
+                // Try to parse if it's a JSON string
+                if (typeof locationCoordinate === 'string') {
+                    // Check if it's a JSON string
+                    if (locationCoordinate.trim().startsWith('{') || locationCoordinate.trim().startsWith('[')) {
+                        try {
+                            coordData = JSON.parse(locationCoordinate);
+                        } catch (e) {
+                            // Not JSON, continue with string parsing
+                        }
+                    }
+                    
+                    // If still a string, check for comma separator
+                    if (typeof coordData === 'string' && coordData.includes(',')) {
+                        const coords = coordData.split(',').map(c => c.trim());
+                        lat = parseFloat(coords[0]);
+                        lon = parseFloat(coords[1]);
+                    }
+                }
+                
+                // If coordData is an object, extract lat/lon
+                if (typeof coordData === 'object' && coordData !== null) {
+                    lat = parseFloat(coordData.lat || coordData.latitude || coordData[0]);
+                    lon = parseFloat(coordData.lon || coordData.lng || coordData.longitude || coordData[1]);
+                }
+
+                // Validate coordinates
+                if (isNaN(lat) || isNaN(lon)) {
+                    showAlert('Invalid location coordinates format', 'error');
+                    return;
+                }
+
+                // Validate coordinate ranges
+                if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+                    showAlert('Invalid location coordinates (out of range)', 'error');
+                    return;
+                }
+
+                // Open Google Maps in a new tab
+                const googleMapsUrl = `https://www.google.com/maps?q=${lat},${lon}`;
+                window.open(googleMapsUrl, '_blank');
+
+                // Alternative: Open in a modal with embedded map
+                // Uncomment below if you want to show map in a modal instead
+                /*
+                showLocationModal(lat, lon, hotelName);
+                */
+            } catch (error) {
+                console.error('Error opening location map:', error);
+                showAlert('Error opening location map: ' + error.message, 'error');
+            }
+        }
+
+        function showLocationModal(lat, lon, hotelName) {
+            // Create modal for embedded map (optional - if you want modal instead of new tab)
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.id = 'locationModal';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 800px;">
+                    <div class="modal-header">
+                        <h2><i class="fas fa-map-marker-alt"></i> Location - ${hotelName || 'Hotel'}</h2>
+                        <span class="modal-close" onclick="closeLocationModal()">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div style="width: 100%; height: 500px; border-radius: 8px; overflow: hidden;">
+                            <iframe 
+                                width="100%" 
+                                height="100%" 
+                                frameborder="0" 
+                                style="border:0" 
+                                src="https://www.google.com/maps/embed/v1/place?key=YOUR_API_KEY&q=${lat},${lon}" 
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                        <div style="margin-top: 15px; text-align: center;">
+                            <a href="https://www.google.com/maps?q=${lat},${lon}" target="_blank" class="btn btn-primary">
+                                <i class="fas fa-external-link-alt"></i> Open in Google Maps
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            modal.style.display = 'block';
+        }
+
+        function closeLocationModal() {
+            const modal = document.getElementById('locationModal');
+            if (modal) {
+                modal.style.display = 'none';
+                modal.remove();
+            }
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.getElementById('alertMessage');
+            alertDiv.textContent = message;
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.style.display = 'block';
+
+            setTimeout(() => {
+                alertDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function showAddHotelForm() {
+            document.getElementById('addHotelModal').style.display = 'block';
+            loadHotels(); // Load hotels list when modal opens
+        }
+
+        function closeHotelModal() {
+            document.getElementById('addHotelModal').style.display = 'none';
+            // Reset form
+            document.getElementById('addHotelForm').reset();
+        }
+
+        async function saveHotel() {
+            try {
+                const hotelData = {
+                    hotel_name: document.getElementById('hotelName').value.trim(),
+                    city: document.getElementById('hotelCity').value.trim(),
+                    address: document.getElementById('hotelAddress').value.trim(),
+                    mobile_number: document.getElementById('hotelMobile').value.trim(),
+                    pincode: document.getElementById('hotelPincode').value.trim()
+                };
+
+                if (!hotelData.hotel_name) {
+                    showAlert('Hotel name is required', 'error');
+                    return;
+                }
+
+                const response = await fetch(`${API_BASE_URL}/api/hotel-details`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(hotelData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('Hotel added successfully!', 'success');
+                    closeHotelModal();
+                    loadHotels();
+                } else {
+                    showAlert(data.error || 'Failed to add hotel', 'error');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        }
+
+        async function loadHotels() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/hotel-details`, {
+                    headers: getAuthHeaders()
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const hotelList = document.getElementById('hotelList');
+                    if (data.data && data.data.length > 0) {
+                        hotelList.innerHTML = data.data.map(hotel => `
+                            <div class="hotel-item">
+                                <div style="flex: 1;">
+                                    <h4 style="color: var(--primary-blue);">${hotel.hotel_name}</h4>
+                                    <p>${hotel.city || ''} ${hotel.pincode || ''} | ${hotel.mobile_number || ''}</p>
+                                </div>
+                                <button class="btn-icon btn-details" onclick="event.stopPropagation(); editHotel(${hotel.id})" title="Edit Hotel" style="margin-left: 10px;">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        `).join('');
+                    } else {
+                        hotelList.innerHTML = '<p style="color: var(--text-light);">No hotels found. Please add a hotel first.</p>';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading hotels:', error);
+            }
+        }
+
+        async function editHotel(hotelId) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/hotel-details/${hotelId}`, {
+                    headers: getAuthHeaders()
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const hotel = data.data;
+                    // Fill edit form
+                    document.getElementById('editHotelId').value = hotel.id;
+                    document.getElementById('editHotelName').value = hotel.hotel_name || '';
+                    document.getElementById('editHotelCity').value = hotel.city || '';
+                    document.getElementById('editHotelAddress').value = hotel.address || '';
+                    document.getElementById('editHotelMobile').value = hotel.mobile_number || '';
+                    document.getElementById('editHotelPincode').value = hotel.pincode || '';
+
+                    // Show modal
+                    document.getElementById('hotelEditModal').style.display = 'block';
+                } else {
+                    showAlert(data.error || 'Failed to load hotel details', 'error');
+                }
+            } catch (error) {
+                showAlert('Error loading hotel details: ' + error.message, 'error');
+            }
+        }
+
+        function closeHotelEditModal() {
+            document.getElementById('hotelEditModal').style.display = 'none';
+        }
+
+        // Handle hotel edit form submission
+        document.getElementById('hotelEditForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const hotelId = document.getElementById('editHotelId').value;
+            if (!hotelId) {
+                showAlert('Hotel ID is missing', 'error');
+                return;
+            }
+
+            try {
+                const hotelData = {
+                    hotel_name: document.getElementById('editHotelName').value.trim(),
+                    city: document.getElementById('editHotelCity').value.trim(),
+                    address: document.getElementById('editHotelAddress').value.trim(),
+                    mobile_number: document.getElementById('editHotelMobile').value.trim(),
+                    pincode: document.getElementById('editHotelPincode').value.trim()
+                };
+
+                if (!hotelData.hotel_name) {
+                    showAlert('Hotel name is required', 'error');
+                    return;
+                }
+
+                const response = await fetch(`${API_BASE_URL}/api/hotel-details/${hotelId}`, {
+                    method: 'PUT',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(hotelData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('Hotel details updated successfully!', 'success');
+                    closeHotelEditModal();
+                    loadHotels(); // Reload hotel list
+                } else {
+                    showAlert(data.error || 'Failed to update hotel', 'error');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function (event) {
+            const bookingModal = document.getElementById('bookingDetailsModal');
+            const hotelModal = document.getElementById('addHotelModal');
+            const hotelEditModal = document.getElementById('hotelEditModal');
+            const locationModal = document.getElementById('locationModal');
+            const sendWhatsAppModal = document.getElementById('sendWhatsAppModal');
+            if (event.target === bookingModal) {
+                closeBookingModal();
+            }
+            if (event.target === hotelModal) {
+                closeHotelModal();
+            }
+            if (event.target === hotelEditModal) {
+                closeHotelEditModal();
+            }
+            if (event.target === locationModal) {
+                closeLocationModal();
+            }
+            if (event.target === sendWhatsAppModal) {
+                closeSendWhatsAppModal();
+            }
+        }
+    </script>
+</body>
+
+</html>

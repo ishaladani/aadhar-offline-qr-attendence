@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aadhaar Attendance API Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .api-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .api-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="file"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 150px;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .response-container {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            display: none;
+        }
+
+        .response-container.show {
+            display: block;
+        }
+
+        .response-container h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .response-content {
+            background: #fff;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .success {
+            border-left-color: #4caf50;
+        }
+
+        .success h3 {
+            color: #4caf50;
+        }
+
+        .error {
+            border-left-color: #f44336;
+        }
+
+        .error h3 {
+            color: #f44336;
+        }
+
+        .loading {
+            display: inline-block;
+            margin-left: 10px;
+            display: none;
+        }
+
+        .loading.show {
+            display: inline-block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 12px;
+            background: #f5f5f5;
+            border: 2px dashed #e0e0e0;
+            border-radius: 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-input-label:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .file-name {
+            margin-top: 8px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .curl-container {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .curl-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .curl-header h4 {
+            color: #f8f8f2;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .copy-btn {
+            background: #667eea;
+            color: white;
+            padding: 6px 15px;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #5568d3;
+            transform: translateY(-1px);
+        }
+
+        .copy-btn.copied {
+            background: #4caf50;
+        }
+
+        .curl-code {
+            background: #1e1e1e;
+            padding: 12px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .curl-keyword {
+            color: #ff79c6;
+        }
+
+        .curl-string {
+            color: #50fa7b;
+        }
+
+        .curl-flag {
+            color: #8be9fd;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Aadhaar Attendance API Tester</h1>
+
+        <!-- Section 1: Insert Attendance Details -->
+        <div class="api-section">
+            <h2>1. Insert Aadhaar Attendance Details</h2>
+            <div class="info-box">
+                <strong>Endpoint:</strong> <span class="code">POST /insert-aadhar-attendence-details/{api_key}</span><br>
+                This endpoint inserts attendance details with starting info, Aadhaar info, live face, and matching data.
+            </div>
+
+            <div class="curl-container">
+                <div class="curl-header">
+                    <h4>📋 cURL Command</h4>
+                    <button class="copy-btn" onclick="copyCurl('curl1', this)">Copy</button>
+                </div>
+                <pre class="curl-code" id="curl1">curl --location --request POST 'https://api-aadhar-offline-qr-attendence.bonrix.in/insert-aadhar-attendence-details/Oo4fWLDXbAeXckk6fCnhcA' \
+--header 'Content-Type: application/json' \
+--data '{
+  "starting": {
+    "startdatetime": "15-Dec-2025 09:49:05 am",
+    "latitude": "23.1919578",
+    "longitude": "72.6062562",
+    "startlocation": "A- 18, Sargasan, Gandhinagar"
+  },
+  "aadhaarinfo": {
+    "aadhaardatetime": "15-Dec-2025 09:49:12 am",
+    "latitude": "23.1919578",
+    "longitude": "72.6062562",
+    "diffwithstart": "0 Meters",
+    "aadhaarno": "xxxxxxxx5837",
+    "name": "Gajjar Kinjal",
+    "mobile": "1234567890",
+    "gender": "M",
+    "dob": "21-03-1983",
+    "address": "1, Triveni Complex, Near Devendra Bus Stop, Naranpura, Ahmedabad, Gujarat, 380013",
+    "imagebase64": "iVBORw0KGgo...",
+    "aadhaarlocation": "A- 18, Sargasan, Gandhinagar"
+  },
+  "liveface": {
+    "livefacedatetime": "15-Dec-2025 09:49:17 am",
+    "latitude": "23.1919495",
+    "longitude": "72.6062431",
+    "diffwithstart": "1 Meters",
+    "imagebase64": "iVBORw0KGgo...",
+    "livefacelocation": "Sharan Residency, Sargasan, Gandhinagar"
+  },
+  "matching": {
+    "matchingdatetime": "15-Dec-2025 09:49:19 am",
+    "latitude": "23.1919495",
+    "longitude": "72.6062431",
+    "diffwithstart": "1 Meters",
+    "matchratio": "78",
+    "matchstatus": "matched",
+    "matchinglocation": "Sharan Residency, Sargasan, Gandhinagar"
+  }
+}'</pre>
+            </div>
+
+            <form id="insertForm">
+                <div class="form-group">
+                    <label for="apiKey1">API Key:</label>
+                    <input type="text" id="apiKey1" value="Oo4fWLDXbAeXckk6fCnhcA" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="attendanceData">Attendance Data (JSON):</label>
+                    <textarea id="attendanceData" required>{
+  "starting": {
+    "startdatetime": "15-Dec-2025 09:49:05 am",
+    "latitude": "23.1919578",
+    "longitude": "72.6062562",
+    "startlocation": "A- 18, Sargasan, Gandhinagar"
+  },
+  "aadhaarinfo": {
+    "aadhaardatetime": "15-Dec-2025 09:49:12 am",
+    "latitude": "23.1919578",
+    "longitude": "72.6062562",
+    "diffwithstart": "0 Meters",
+    "aadhaarno": "xxxxxxxx5837",
+    "name": "Gajjar Kinjal",
+    "mobile": "1234567890",
+    "gender": "M",
+    "dob": "21-03-1983",
+    "address": "1, Triveni Complex, Near Devendra Bus Stop, Naranpura, Ahmedabad, Gujarat, 380013",
+    "imagebase64": "iVBORw0KGgo...",
+    "aadhaarlocation": "A- 18, Sargasan, Gandhinagar"
+  },
+  "liveface": {
+    "livefacedatetime": "15-Dec-2025 09:49:17 am",
+    "latitude": "23.1919495",
+    "longitude": "72.6062431",
+    "diffwithstart": "1 Meters",
+    "imagebase64": "iVBORw0KGgo...",
+    "livefacelocation": "Sharan Residency, Sargasan, Gandhinagar"
+  },
+  "matching": {
+    "matchingdatetime": "15-Dec-2025 09:49:19 am",
+    "latitude": "23.1919495",
+    "longitude": "72.6062431",
+    "diffwithstart": "1 Meters",
+    "matchratio": "78",
+    "matchstatus": "matched",
+    "matchinglocation": "Sharan Residency, Sargasan, Gandhinagar"
+  }
+}</textarea>
+                </div>
+
+                <button type="submit">
+                    Insert Attendance
+                    <span class="loading" id="loading1"><span class="spinner"></span></span>
+                </button>
+            </form>
+
+            <div class="response-container" id="response1">
+                <h3>Response:</h3>
+                <div class="response-content" id="responseContent1"></div>
+            </div>
+        </div>
+
+        <!-- Section 2: Decode Aadhaar QR -->
+        <div class="api-section">
+            <h2>2. Decode Aadhaar QR (Decimal String)</h2>
+            <div class="info-box">
+                <strong>Endpoint:</strong> <span class="code">POST /decode-aadhaar-qr-formatted</span><br>
+                Decodes an Aadhaar QR code from a decimal string and returns formatted data.
+            </div>
+
+            <div class="curl-container">
+                <div class="curl-header">
+                    <h4>📋 cURL Command</h4>
+                    <button class="copy-btn" onclick="copyCurl('curl2', this)">Copy</button>
+                </div>
+                <pre class="curl-code" id="curl2">curl --location 'https://api-aadhar-offline-qr-attendence.bonrix.in/decode-aadhaar-qr-formatted' \
+--header 'Content-Type: application/json' \
+--header 'Authorization: Bearer ' \
+--data '{"decimal_string": "88092600241094394840965273451574647432406629182584508088545511496204513495575189524229717984851559137904095781583444645545139319122458461757918268697988608709481017280623659488242057907275869186714539743320036114473353842651861216762159120259600722412396959802237116008168530986427966678917283225556421406597526533688522632828303282669277256735169033477368440940161242853183985920338469749926459157687221420992894592689174720911819395563297804963021103999953237196748500846477846046569614151193728040658874399880475092708374028656500034888950329349489748544900365995638218822157317694790328208413284963475850177218812781169173021647343331735697839499625728004599939451924010456440575430564310988497155724660732577322445860225089313481121719373930825227538393693677905733420700333246308986354984945331466434557934002179067604535185581283678153293172387923812095866661359616703225368739402385660088807673576754579088734189477026888841222580700199671764034907302266181717907711757999524740094709003161358964347296981746815152196188429830082227340539286654435655273775569186500877938605746682585255465060848303168952939540534670193914296216152854395010935387661037355215146644612550173784116022559205022493455433859929725238651392447370044221637018332217152263894983635144756222285701886103560184438326266702237858910410080778220257033570500890952436992083952309708157465718250990072217560861052461777439532068036596840168629570365125717288993776723891486623033757608726144227762220093532730296514121330893611508707089004260082973069580444234336101556984863976742158236818420778573061149999857862020426713423914131186273725709391225815108338747157102327648537532806997273679186597709799934215676986945079696591181990204194363349347660021377240939067004325541226359957542666060943438303871890955805670285868146668392638698482258510440790221697888661423336846553267985987894254159990078267750256543928784341766167618222055466661198037274069565263091724271603390802895416232060304567259734872707944560653449198731535409793016242265496483620549541684934746608708122162416687610844161137494689738278092336411645617063290777039717780861944015161422402565612358579023265038726351007984580679252217210922945472501005969615788087630104395367956976370086962782377202408198798013787079590513484330474720682212172524395156368682990614157811927833606190592564423297135564592219029315378763736868832809740407122491108479398272430921104654570881176300216880098616849945376310091123643052635372060828886513277205013912572022894943988673347236150454257525313632617873706306705085359481252379790065512527580597841466269282847966610025539652734564542850735535809425734667372915959572679398470395481391425794388989071827835978350527433117945860774401596296453449737242709340319449602447107753983198824062904842993499060662056542149934363494743849989933252755449105414850425816000159324198412685719197753318528067638666409663049038995001759012221859214366069340681568097754517919891885124445388021487528241599491874230985102549355939669216490819771998788887557917680607685369957284472461398618470036060705124845932050915414448953960497152"}'</pre>
+            </div>
+
+            <form id="decodeForm">
+                <div class="form-group">
+                    <label for="apiKey2">API Key (Bearer Token):</label>
+                    <input type="text" id="apiKey2" value="Oo4fWLDXbAeXckk6fCnhcA" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="decimalString">Decimal String:</label>
+                    <textarea id="decimalString" required>88092600241094394840965273451574647432406629182584508088545511496204513495575189524229717984851559137904095781583444645545139319122458461757918268697988608709481017280623659488242057907275869186714539743320036114473353842651861216762159120259600722412396959802237116008168530986427966678917283225556421406597526533688522632828303282669277256735169033477368440940161242853183985920338469749926459157687221420992894592689174720911819395563297804963021103999953237196748500846477846046569614151193728040658874399880475092708374028656500034888950329349489748544900365995638218822157317694790328208413284963475850177218812781169173021647343331735697839499625728004599939451924010456440575430564310988497155724660732577322445860225089313481121719373930825227538393693677905733420700333246308986354984945331466434557934002179067604535185581283678153293172387923812095866661359616703225368739402385660088807673576754579088734189477026888841222580700199671764034907302266181717907711757999524740094709003161358964347296981746815152196188429830082227340539286654435655273775569186500877938605746682585255465060848303168952939540534670193914296216152854395010935387661037355215146644612550173784116022559205022493455433859929725238651392447370044221637018332217152263894983635144756222285701886103560184438326266702237858910410080778220257033570500890952436992083952309708157465718250990072217560861052461777439532068036596840168629570365125717288993776723891486623033757608726144227762220093532730296514121330893611508707089004260082973069580444234336101556984863976742158236818420778573061149999857862020426713423914131186273725709391225815108338747157102327648537532806997273679186597709799934215676986945079696591181990204194363349347660021377240939067004325541226359957542666060943438303871890955805670285868146668392638698482258510440790221697888661423336846553267985987894254159990078267750256543928784341766167618222055466661198037274069565263091724271603390802895416232060304567259734872707944560653449198731535409793016242265496483620549541684934746608708122162416687610844161137494689738278092336411645617063290777039717780861944015161422402565612358579023265038726351007984580679252217210922945472501005969615788087630104395367956976370086962782377202408198798013787079590513484330474720682212172524395156368682990614157811927833606190592564423297135564592219029315378763736868832809740407122491108479398272430921104654570881176300216880098616849945376310091123643052635372060828886513277205013912572022894943988673347236150454257525313632617873706306705085359481252379790065512527580597841466269282847966610025539652734564542850735535809425734667372915959572679398470395481391425794388989071827835978350527433117945860774401596296453449737242709340319449602447107753983198824062904842993499060662056542149934363494743849989933252755449105414850425816000159324198412685719197753318528067638666409663049038995001759012221859214366069340681568097754517919891885124445388021487528241599491874230985102549355939669216490819771998788887557917680607685369957284472461398618470036060705124845932050915414448953960497152</textarea>
+                </div>
+
+                <button type="submit">
+                    Decode QR Code
+                    <span class="loading" id="loading2"><span class="spinner"></span></span>
+                </button>
+            </form>
+
+            <div class="response-container" id="response2">
+                <h3>Response:</h3>
+                <div class="response-content" id="responseContent2"></div>
+            </div>
+        </div>
+
+        <!-- Section 3: Decode Aadhaar QR (XML String) -->
+        <div class="api-section">
+            <h2>3. Decode Aadhaar QR (XML String)</h2>
+            <div class="info-box">
+                <strong>Endpoint:</strong> <span class="code">POST /decode-aadhaar-qr-formatted</span><br>
+                Decodes an Aadhaar QR code from an XML string and returns formatted data.
+            </div>
+
+            <div class="curl-container">
+                <div class="curl-header">
+                    <h4>📋 cURL Command</h4>
+                    <button class="copy-btn" onclick="copyCurl('curl3', this)">Copy</button>
+                </div>
+                <pre class="curl-code" id="curl3">curl --location 'https://api-aadhar-offline-qr-attendence.bonrix.in/decode-aadhaar-qr-formatted' \
+--header 'Content-Type: application/json' \
+--header 'Authorization: Bearer Oo4fWLDXbAeXckk6fCnhcA' \
+--data '{
+  "xml_string": "<QPDA n=\"Renishkumar Vallabhdas Ladani\" u=\"xxxxxxxx7515\" g=\"M\" d=\"21-10-1979\" a=\"701, ORCHID mayfair,NEAR ORCHID WHITE FIELD,MAKARBA,NEAR MAKARABA CROSSING,Ahmadabad City,Ahmedabad,Gujarat,380051\" i=\"AAAADGpQICANCocKAAAAFGZ0eXBqcDIgAAAAAGpwMiAAAAAtanAyaAAAABZpaGRyAAAAyAAAAKAAAwcHAAAAAAAPY29scgEAAAAAABAAAAFuanAyY/9P/1EALwAAAAAAoAAAAMgAAAAAAAAAAAAAAKAAAADIAAAAAAAAAAAAAwcBAQcBAQcBAf9SAAwAAAABAQUEBAAA/1wAI0JvGG7qbupuvGcAZwBm4l9MX0xfZEgDSANIRU/ST9JPYf9kACIAAUNyZWF0ZWQgYnk6IEpKMjAwMCB2ZXJzaW9uIDQuMf+QAAoAAAAAANoAAf9SAAwAAAABAQUEBAAA/5PHylgJ5+PHaWlvKv4q1xCzpxdqjVy2KmCEwfEOHYaI9MZ/PfbG29FhN3DB4kAeMoxmHtncFT3Hzk4PgNg+E0Ao1XUGXQxUgFsFXyGFYky0ToBMFgXKlcRTA5Zw4yCpPByNSaKLM4/ZetOGCmqgMUAaqh3Ej4DD4VoOnwcESfofrDO3fv823VRTrFewPI3VviN29SDP5xue6B+AZeLrq49Uoh3VgIDDpwCC/rzgz8dBOkLFZ4SadICAgICAgICA/9k=\" x=\"\" s=\"h9sEKotJexQaln1V7V6Pm+lo6AcFd8gh0ScF2amNtYYWw34VzqJvGyTaJxPduHfQPPN0bZDtVW8sXsMTBnVRtDjzCpGmvKsAouICGVFRkuugG1WAoAuGCrA9YDRPpHV/UtZeKdTZzSgXYFPapLUzPKOWT+nRMl0ATcDsprTAdUhWcjaciadvDotVI514BAptMgaKLThneHZXuthj5g53+qP2jIEo0Mu5+1S0e/T/EkHR+UuHGSdq7fPdltJvLJh/8eyC6MiAKOax5J3DjnWJT8WA/iTnCS1n1xYJx0fSD/ypeMXyap0mo8jRVxTyfCynGhhJryBs60+0075ek0SkDQ==\"/>"
+}'</pre>
+            </div>
+
+            <form id="decodeXmlForm">
+                <div class="form-group">
+                    <label for="apiKey3">API Key (Bearer Token):</label>
+                    <input type="text" id="apiKey3" value="Oo4fWLDXbAeXckk6fCnhcA" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="xmlString">XML String:</label>
+                    <textarea id="xmlString" required><QPDA n="Renishkumar Vallabhdas Ladani" u="xxxxxxxx7515" g="M" d="21-10-1979" a="701, ORCHID mayfair,NEAR ORCHID WHITE FIELD,MAKARBA,NEAR MAKARABA CROSSING,Ahmadabad City,Ahmedabad,Gujarat,380051" i="AAAADGpQICANCocKAAAAFGZ0eXBqcDIgAAAAAGpwMiAAAAAtanAyaAAAABZpaGRyAAAAyAAAAKAAAwcHAAAAAAAPY29scgEAAAAAABAAAAFuanAyY/9P/1EALwAAAAAAoAAAAMgAAAAAAAAAAAAAAKAAAADIAAAAAAAAAAAAAwcBAQcBAQcBAf9SAAwAAAABAQUEBAAA/1wAI0JvGG7qbupuvGcAZwBm4l9MX0xfZEgDSANIRU/ST9JPYf9kACIAAUNyZWF0ZWQgYnk6IEpKMjAwMCB2ZXJzaW9uIDQuMf+QAAoAAAAAANoAAf9SAAwAAAABAQUEBAAA/5PHylgJ5+PHaWlvKv4q1xCzpxdqjVy2KmCEwfEOHYaI9MZ/PfbG29FhN3DB4kAeMoxmHtncFT3Hzk4PgNg+E0Ao1XUGXQxUgFsFXyGFYky0ToBMFgXKlcRTA5Zw4yCpPByNSaKLM4/ZetOGCmqgMUAaqh3Ej4DD4VoOnwcESfofrDO3fv823VRTrFewPI3VviN29SDP5xue6B+AZeLrq49Uoh3VgIDDpwCC/rzgz8dBOkLFZ4SadICAgICAgICA/9k=" x="" s="h9sEKotJexQaln1V7V6Pm+lo6AcFd8gh0ScF2amNtYYWw34VzqJvGyTaJxPduHfQPPN0bZDtVW8sXsMTBnVRtDjzCpGmvKsAouICGVFRkuugG1WAoAuGCrA9YDRPpHV/UtZeKdTZzSgXYFPapLUzPKOWT+nRMl0ATcDsprTAdUhWcjaciadvDotVI514BAptMgaKLThneHZXuthj5g53+qP2jIEo0Mu5+1S0e/T/EkHR+UuHGSdq7fPdltJvLJh/8eyC6MiAKOax5J3DjnWJT8WA/iTnCS1n1xYJx0fSD/ypeMXyap0mo8jRVxTyfCynGhhJryBs60+0075ek0SkDQ=="/></textarea>
+                </div>
+
+                <button type="submit">
+                    Decode QR Code (XML)
+                    <span class="loading" id="loading3"><span class="spinner"></span></span>
+                </button>
+            </form>
+
+            <div class="response-container" id="response3">
+                <h3>Response:</h3>
+                <div class="response-content" id="responseContent3"></div>
+            </div>
+        </div>
+
+        <!-- Section 4: Upload QR Image -->
+        <div class="api-section">
+            <h2>4. Upload QR Image</h2>
+            <div class="info-box">
+                <strong>Endpoint:</strong> <span class="code">POST /upload-qr-image</span><br>
+                Uploads a QR code image file and decodes the Aadhaar information from it.
+            </div>
+
+            <div class="curl-container">
+                <div class="curl-header">
+                    <h4>📋 cURL Command</h4>
+                    <button class="copy-btn" onclick="copyCurl('curl4', this)">Copy</button>
+                </div>
+                <pre class="curl-code" id="curl4">curl --location 'https://api-aadhar-offline-qr-attendence.bonrix.in/upload-qr-image' \
+--header 'Authorization: Bearer Oo4fWLDXbAeXckk6fCnhcA' \
+--form 'qr_image=@"/path/to/your/qr_code_image.png"'</pre>
+            </div>
+
+            <form id="uploadForm">
+                <div class="form-group">
+                    <label for="apiKey4">API Key (Bearer Token):</label>
+                    <input type="text" id="apiKey4" value="Oo4fWLDXbAeXckk6fCnhcA" required>
+                </div>
+
+                <div class="form-group">
+                    <label>QR Code Image:</label>
+                    <div class="file-input-wrapper">
+                        <input type="file" id="qrImage" accept="image/*" required>
+                        <label for="qrImage" class="file-input-label">
+                            📁 Click to select QR code image
+                        </label>
+                    </div>
+                    <div class="file-name" id="fileName"></div>
+                </div>
+
+                <button type="submit">
+                    Upload & Decode
+                    <span class="loading" id="loading4"><span class="spinner"></span></span>
+                </button>
+            </form>
+
+            <div class="response-container" id="response4">
+                <h3>Response:</h3>
+                <div class="response-content" id="responseContent4"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const BASE_URL = 'https://api-aadhar-offline-qr-attendence.bonrix.in';
+
+        // File input display
+        document.getElementById('qrImage').addEventListener('change', function(e) {
+            const fileName = e.target.files[0]?.name || '';
+            document.getElementById('fileName').textContent = fileName ? `Selected: ${fileName}` : '';
+        });
+
+        // Form 1: Insert Attendance Details
+        document.getElementById('insertForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const apiKey = document.getElementById('apiKey1').value;
+            const data = document.getElementById('attendanceData').value;
+            
+            showLoading('loading1', true);
+            hideResponse('response1');
+
+            try {
+                const jsonData = JSON.parse(data);
+                const response = await fetch(`${BASE_URL}/insert-aadhar-attendence-details/${apiKey}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(jsonData)
+                });
+
+                const result = await response.json();
+                showResponse('response1', 'responseContent1', result, response.ok);
+            } catch (error) {
+                showResponse('response1', 'responseContent1', { error: error.message }, false);
+            } finally {
+                showLoading('loading1', false);
+            }
+        });
+
+        // Form 2: Decode Aadhaar QR
+        document.getElementById('decodeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const apiKey = document.getElementById('apiKey2').value;
+            const decimalString = document.getElementById('decimalString').value;
+            
+            showLoading('loading2', true);
+            hideResponse('response2');
+
+            try {
+                const response = await fetch(`${BASE_URL}/decode-aadhaar-qr-formatted`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({ decimal_string: decimalString })
+                });
+
+                const result = await response.json();
+                showResponse('response2', 'responseContent2', result, response.ok);
+            } catch (error) {
+                showResponse('response2', 'responseContent2', { error: error.message }, false);
+            } finally {
+                showLoading('loading2', false);
+            }
+        });
+
+        // Form 3: Decode Aadhaar QR (XML String)
+        document.getElementById('decodeXmlForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const apiKey = document.getElementById('apiKey3').value;
+            const xmlString = document.getElementById('xmlString').value;
+            
+            showLoading('loading3', true);
+            hideResponse('response3');
+
+            try {
+                const response = await fetch(`${BASE_URL}/decode-aadhaar-qr-formatted`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({ xml_string: xmlString })
+                });
+
+                const result = await response.json();
+                showResponse('response3', 'responseContent3', result, response.ok);
+            } catch (error) {
+                showResponse('response3', 'responseContent3', { error: error.message }, false);
+            } finally {
+                showLoading('loading3', false);
+            }
+        });
+
+        // Form 4: Upload QR Image
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const apiKey = document.getElementById('apiKey4').value;
+            const fileInput = document.getElementById('qrImage');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                alert('Please select a file');
+                return;
+            }
+            
+            showLoading('loading4', true);
+            hideResponse('response4');
+
+            try {
+                const formData = new FormData();
+                formData.append('qr_image', file);
+
+                const response = await fetch(`${BASE_URL}/upload-qr-image`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: formData
+                });
+
+                const result = await response.json();
+                showResponse('response4', 'responseContent4', result, response.ok);
+            } catch (error) {
+                showResponse('response4', 'responseContent4', { error: error.message }, false);
+            } finally {
+                showLoading('loading4', false);
+            }
+        });
+
+        function showLoading(id, show) {
+            const element = document.getElementById(id);
+            if (show) {
+                element.classList.add('show');
+            } else {
+                element.classList.remove('show');
+            }
+        }
+
+        function hideResponse(id) {
+            const element = document.getElementById(id);
+            element.classList.remove('show', 'success', 'error');
+        }
+
+        function showResponse(containerId, contentId, data, isSuccess) {
+            const container = document.getElementById(containerId);
+            const content = document.getElementById(contentId);
+            
+            content.textContent = JSON.stringify(data, null, 2);
+            container.classList.add('show');
+            
+            if (isSuccess) {
+                container.classList.add('success');
+                container.classList.remove('error');
+            } else {
+                container.classList.add('error');
+                container.classList.remove('success');
+            }
+        }
+
+        // Copy curl command to clipboard
+        function copyCurl(elementId, button) {
+            const curlElement = document.getElementById(elementId);
+            const curlText = curlElement.textContent;
+            
+            // Copy to clipboard
+            navigator.clipboard.writeText(curlText).then(() => {
+                const originalText = button.textContent;
+                
+                // Change button text and style
+                button.textContent = '✓ Copied!';
+                button.classList.add('copied');
+                
+                // Reset after 2 seconds
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = curlText;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-999999px';
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    button.textContent = '✓ Copied!';
+                    button.classList.add('copied');
+                    setTimeout(() => {
+                        button.textContent = 'Copy';
+                        button.classList.remove('copied');
+                    }, 2000);
+                } catch (err) {
+                    alert('Failed to copy. Please copy manually.');
+                }
+                document.body.removeChild(textArea);
+            });
+        }
+    </script>
+</body>
+</html>
